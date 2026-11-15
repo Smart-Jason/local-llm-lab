@@ -1,0 +1,32 @@
+{
+  "id": "bullets-zh",
+  "name": {
+    "en": "Three bullets (ZH)",
+    "zh-CN": "三点式回答（中文）",
+    "zh-TW": "三點式回答（中文）"
+  },
+  "language": "zh",
+  "source": "synthetic: generated with deepseek-flash",
+  "revision": "2026-11-14",
+  "license": "CC0-1.0 (synthetic, generated for this project)",
+  "url": "",
+  "instruction": "",
+  "description": "Everyday questions answered with exactly three short bullet points. Success is measured by format compliance.",
+  "check": "three-bullets",
+  "generation": {
+    "model": "deepseek-flash",
+    "temperature": 1.0,
+    "topics": 40,
+    "perTopic": 10,
+    "seed": 891,
+    "prompt": "请围绕「{topic}」写 {n} 个不同的问题，像好奇的大学生会问朋友的那样，混合“怎么/为什么/是什么/该不该”等问法。问题和回答都用简体中文。每个问题的回答必须正好是三个要点。\n回答规则：正好 3 行；每行以“- ”开头；每行是一句简短、具体、正确的话，不超过 28 个汉字；不要开场白、不要总结、不要子要点、不要编号、不要加粗。\n只返回 JSON：{{\"items\": [{{\"question\": \"...\", \"answer\": \"- ...\\n- ...\\n- ...\"}}]}}"
+  },
+  "quality": {
+    "generated": 400,
+    "kept": 400,
+    "rejectedByRule": {},
+    "used": 330
+  },
+  "trainRows": 300,
+  "testRows": 30
+}

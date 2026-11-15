@@ -1,0 +1,671 @@
+{
+  "app": {
+    "name": "Local LLM Lab",
+    "tagline": "See inside a language model while it runs and trains on your laptop."
+  },
+  "common": {
+    "continue": "Continue",
+    "back": "Back",
+    "change": "Change…",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "openFolder": "Open folder",
+    "showDetails": "Show technical details",
+    "hideDetails": "Hide technical details",
+    "stepOf": "Step {{n}} of {{total}}",
+    "more": "Why it matters",
+    "less": "Hide"
+  },
+  "onboarding": {
+    "language": {
+      "title": "Choose a language",
+      "subtitle": "You can change this at any time in Settings."
+    },
+    "location": {
+      "title": "Choose an install location",
+      "subtitle": "Python, PyTorch and all models are stored in this folder. Removing the folder removes everything.",
+      "needs": "Requires about {{size}}",
+      "free": "{{size}} available on this drive",
+      "checking": "Checking this location…",
+      "ok": "This location is ready."
+    },
+    "setupTitle": "Local LLM Lab Setup",
+    "rail": {
+      "language": "Language",
+      "location": "Location",
+      "setup": "Step 0"
+    }
+  },
+  "path": {
+    "needsAdmin": "This is a system folder that requires administrator rights. Choose a folder in your user directory.",
+    "notWritable": "This folder is not writable. Choose another location.",
+    "noSpace": "This drive does not have enough free space.",
+    "nonAscii": "The path contains non-ASCII characters, which some Python and CUDA tools do not support. A plain path such as D:\\LocalLLMLab is recommended.",
+    "cloudSync": "This folder appears to be synced to the cloud. Syncing several GB of model files is slow; a local folder is recommended."
+  },
+  "hardware": {
+    "machine": "Your machine",
+    "cpu": "CPU",
+    "ram": "Memory",
+    "gpu": "GPU",
+    "noGpu": "No usable GPU",
+    "threads": "{{n}} threads",
+    "unified": "{{gb}} GB shared with the CPU",
+    "vram": "{{gb}} GB VRAM",
+    "driver": "driver {{v}}",
+    "os": {
+      "windows": "Windows",
+      "macos": "macOS",
+      "linux": "Linux"
+    }
+  },
+  "note": {
+    "intelMac": "PyTorch no longer supports Intel-based Macs. Use an Apple Silicon Mac, or a Windows or Linux computer.",
+    "macosTooOld": "PyTorch requires macOS 14 (Sonoma) or later. Update macOS and run setup again.",
+    "updateDriver": "Your NVIDIA driver is too old for the GPU build of PyTorch, so the CPU build will be used. Update the driver from nvidia.com and run setup again to use the GPU."
+  },
+  "install": {
+    "eyebrow": "Step 0 · Your first lesson",
+    "title": "Welcome to Local LLM Lab",
+    "subtitle": "Thank you for exploring how AI runs on your own computer. Every local AI project begins here: preparing your machine, one concept at a time.",
+    "start": "Begin Step 0",
+    "unsupported": "Setup cannot continue on this computer.",
+    "stage": {
+      "python": "Python",
+      "venv": "Environment",
+      "torch": "PyTorch",
+      "libs": "Libraries",
+      "verify": "Verification"
+    },
+    "progress": "{{done}} of about {{total}}",
+    "speed": "about {{speed}}/s",
+    "seconds": "{{s}} s",
+    "command": "Command",
+    "log": "Output",
+    "verified": "PyTorch {{torch}} is running on your {{device}}.",
+    "verifiedCpu": "PyTorch {{torch}} is running on your CPU.",
+    "gpuMissing": "PyTorch cannot access your GPU, so models will run on the CPU. Updating the graphics driver usually resolves this.",
+    "openLab": "Open the lab",
+    "cancel": "Stop installation",
+    "failed": "Setup stopped at “{{stage}}”.",
+    "error": {
+      "network": "The download failed. Check your internet connection and try again; completed parts will not download again.",
+      "disk": "The drive is out of space. Free some space or choose another location.",
+      "permission": "A file could not be written. Another program may be using the folder; try again or choose another location.",
+      "generic": "Setup stopped because of an error. The details below show what happened."
+    },
+    "lesson": "In this lesson",
+    "learned": "Concepts learned",
+    "machine": "Your machine",
+    "summary": "Download about {{size}} · installs to <0>{{path}}</0> · no administrator rights required",
+    "installingNow": "Installing now",
+    "conceptOf": "Concept {{n}} of {{total}}",
+    "upNext": "Up next",
+    "learnedState": "Learned",
+    "doneEyebrow": "Step 0 complete",
+    "doneTitle": "Your machine is ready",
+    "doneBody": "You learned {{n}} concepts. Next, choose a model and run it for the first time."
+  },
+  "starting": {
+    "title": "Starting the engine",
+    "subtitle": "Loading PyTorch can take a few seconds.",
+    "error": "The Python engine did not start."
+  },
+  "home": {
+    "title": "Choose a model",
+    "subtitle": "Recommendations reflect your hardware. Speeds are estimates until measured.",
+    "recheck": "Re-check",
+    "size": "Size",
+    "speed": "Speed here",
+    "trainTime": "Train 100 steps",
+    "tokPerSec": "~{{n}} tok/s",
+    "minutes": "~{{n}} min",
+    "run": "Run",
+    "train": "Train",
+    "best": "Best fit",
+    "slow": "Slow here",
+    "tooBig": "Too big here",
+    "langEn": "English only",
+    "langMulti": "Multilingual",
+    "estimateNote": "Speeds marked ~ are estimates. Run a model and select Measure speed to see the real number.",
+    "disk": "Data folder",
+    "soon": "Available in a future update.",
+    "language": "Language",
+    "catalog": "Model catalog",
+    "params": "Parameters",
+    "status": "Status",
+    "fit": "Fit here",
+    "statusNone": "Not downloaded",
+    "statusDownloaded": "Downloaded",
+    "statusVerified": "Verified",
+    "statusLoaded": "Loaded",
+    "why": "Why",
+    "machineTitle": "This machine",
+    "measured": "measured",
+    "estimated": "estimate",
+    "license": "License",
+    "source": "Source",
+    "ok": "Works",
+    "memRun": "Memory · run",
+    "memTrain": "Memory · train"
+  },
+  "nav": {
+    "home": "Home",
+    "datasets": "Datasets",
+    "recent": "Recent runs",
+    "noRuns": "Your runs will show up here.",
+    "settings": "Settings",
+    "engine": "Engine running",
+    "engineOff": "Engine offline",
+    "models": "Models",
+    "run": "Run",
+    "train": "Train",
+    "loaded": "loaded",
+    "noModel": "No model loaded",
+    "assistant": "Assistant",
+    "guide": "Guide"
+  },
+  "reason": {
+    "best": {
+      "smollm2-135m": "Runs comfortably on this machine. Answers are simple, which makes training effects easy to see.",
+      "qwen2.5-0.5b": "The best balance of speed and quality for this machine.",
+      "qwen2.5-1.5b": "The most capable preset, with enough headroom here to train it."
+    },
+    "smallerFaster": "Faster, with simpler answers. A good first experiment.",
+    "slow": "Fits in memory, but training would take about {{min}} minutes here.",
+    "tooBig": "Training needs about {{need}} GB; about {{have}} GB is available.",
+    "ok": "Runs on this machine."
+  },
+  "run": {
+    "steps": {
+      "download": "Download",
+      "verify": "Verify",
+      "load": "Load",
+      "lab": "Inference lab"
+    },
+    "back": "Models",
+    "metrics": {
+      "cpu": "CPU",
+      "ram": "RAM",
+      "gpu": "GPU",
+      "vram": "VRAM",
+      "speed": "Speed",
+      "noGpu": "No GPU"
+    },
+    "download": {
+      "title": "Download the model",
+      "intro": "Downloads a fixed version of the model files from Hugging Face.",
+      "button": "Download ({{size}})",
+      "already": "Already downloaded.",
+      "progress": "{{done}} of {{total}}",
+      "files": "Files",
+      "openFolder": "Open folder",
+      "role": {
+        "weights": "Weights: the learned numbers",
+        "config": "Blueprint: layers, sizes, vocabulary",
+        "generation": "Default sampling settings",
+        "tokenizer": "Tokenizer: text ↔ token IDs",
+        "notes": "Training notes from the authors"
+      }
+    },
+    "verify": {
+      "title": "Verify the files",
+      "intro": "Checks that every file matches the published version.",
+      "button": "Verify files",
+      "ok": "All {{n}} files match.",
+      "bad": "Some files do not match. Download the model again before using it.",
+      "algo": "Method",
+      "match": "Match"
+    },
+    "load": {
+      "title": "Load into memory",
+      "introGpu": "Copies the weights into GPU memory.",
+      "introCpu": "Copies the weights into system memory.",
+      "button": "Load model",
+      "phase": {
+        "tokenizer": "Reading the tokenizer",
+        "weights": "Reading the weights",
+        "device": "Moving them to the {{device}}",
+        "done": "Done"
+      },
+      "memory": "Memory",
+      "weights": "Weights",
+      "runtime": "Runtime",
+      "free": "Free",
+      "arch": "Architecture",
+      "params": "Parameters",
+      "layers": "Layers",
+      "hidden": "Numbers per token",
+      "heads": "Attention heads",
+      "vocab": "Vocabulary",
+      "context": "Max context",
+      "precision": "Precision",
+      "timing": "Time",
+      "bench": "Measure speed",
+      "benchRunning": "Measuring…",
+      "benchResult": "{{tps}} tokens/s on this machine. The Models page now shows this measurement.",
+      "continue": "Try it"
+    },
+    "lab": {
+      "title": "Inference lab",
+      "placeholder": "Ask the model something",
+      "defaultPrompt": "Explain what a GPU does in one sentence.",
+      "generate": "Generate",
+      "stop": "Stop",
+      "temperature": "Temperature",
+      "maxTokens": "Max tokens",
+      "greedy": "0 = always the top token",
+      "empty": "Generate an answer, then click any word to see what else the model considered.",
+      "promptView": "What the model actually sees",
+      "promptHint": "Your message wrapped in the model's chat template. The model only ever sees this sequence of tokens.",
+      "inspector": "Token #{{n}}",
+      "chosen": "chosen",
+      "candidates": "Top 10 candidates",
+      "whatIf": "What if the temperature were",
+      "whatIfNote": "Recomputed from the top 10 scores, so values are approximate.",
+      "endToken": "end of answer",
+      "stat": {
+        "prompt": "Prompt tokens",
+        "new": "New tokens",
+        "ttft": "First token",
+        "speed": "Speed",
+        "kv": "Attention cache"
+      },
+      "clickHint": "Click a token"
+    },
+    "explain": {
+      "title": "What just happened",
+      "pending": "Complete a step, such as downloading the model, and you'll see what it did here, with the numbers from your machine.",
+      "download": {
+        "lead": "Downloaded {{size}} in {{seconds}} s.",
+        "detail": "model.safetensors holds {{params}} learned numbers. The other files describe the architecture and the tokenizer."
+      },
+      "downloadOnDisk": {
+        "lead": "{{size}} of model files are ready on disk.",
+        "detail": "model.safetensors holds {{params}} learned numbers. The other files describe the architecture and the tokenizer."
+      },
+      "verify": {
+        "lead": "Every file matches its published SHA-256 hash.",
+        "detail": "A corrupted or altered file would fail this check, so only trusted model files are ever loaded."
+      },
+      "load": {
+        "lead": "{{weights}} of weights loaded on the {{device}} in {{dtype}}.",
+        "detail": "The file stores {{fileBytes}} bytes per number; the {{device}} uses {{bytes}}. The model has {{layers}} layers and a vocabulary of {{vocab}} tokens."
+      },
+      "lab": {
+        "lead": "{{tokens}} tokens at {{tps}} tokens/s; the first arrived after {{ttft}} ms.",
+        "detail": "The first token waited for all {{prompt}} prompt tokens to be processed. The attention cache then grew to {{kv}}."
+      },
+      "temperature": {
+        "lead": "Temperature reshapes the probabilities.",
+        "detail": "Lower values favor the most likely token; higher values give less likely tokens a chance. 0 always selects the top token."
+      }
+    },
+    "error": "Something went wrong: {{msg}}",
+    "device": {
+      "cuda": "GPU",
+      "mps": "Apple GPU",
+      "cpu": "CPU"
+    }
+  },
+  "settings": {
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "themeHint": "Follow your system, or pick one.",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "language": "Language",
+    "languageHint": "Applies right away. The Tutor will answer in this language too.",
+    "storage": "Storage",
+    "storageHint": "Python, PyTorch, models and training runs all live here.",
+    "about": "About",
+    "agents": "AI agents",
+    "apiKey": "DeepSeek API key",
+    "apiKeyHint": "Stored encrypted on this computer and only sent to api.deepseek.com.",
+    "save": "Save",
+    "remove": "Remove",
+    "keySet": "Key saved",
+    "keyMissing": "No key yet"
+  },
+  "train": {
+    "steps": {
+      "model": "Model",
+      "dataset": "Dataset",
+      "train": "Train",
+      "compare": "Compare"
+    },
+    "model": {
+      "title": "Get the model ready",
+      "intro": "Download, verify and load the model before training.",
+      "prepare": "Prepare model",
+      "ready": "Loaded on the {{device}} and ready to train.",
+      "job": {
+        "download": "Download",
+        "verify": "Verify",
+        "load": "Load"
+      }
+    },
+    "dataset": {
+      "title": "Choose what to teach",
+      "intro": "Each dataset pairs example prompts with the answers you want. The model learns only from the answers.",
+      "rows": "{{train}} training · {{test}} test examples",
+      "source": "Source",
+      "examples": "Examples",
+      "prompt": "Prompt",
+      "answer": "Answer",
+      "englishOnly": "This model understands English only and cannot learn this dataset.",
+      "continue": "Use this dataset",
+      "synthetic": "Synthetic data: {{generated}} examples generated, {{kept}} passed every quality check, {{used}} used."
+    },
+    "config": {
+      "title": "Training settings",
+      "intro": "The defaults work well for a first run.",
+      "steps": "Steps",
+      "stepsHint": "How many times the model reviews a batch and adjusts.",
+      "lr": "Learning rate",
+      "lrHint": "The size of each adjustment. Too high can erase what the model already knows.",
+      "rank": "LoRA rank",
+      "rankHint": "The size of the add-on matrices. Higher can learn more but trains more parameters.",
+      "batch": "Batch size",
+      "batchHint": "Examples per step. Larger is steadier but uses more memory.",
+      "summary": "About {{min}} min on this machine · trains about {{pct}} of the parameters · the original model file is not modified.",
+      "start": "Start training"
+    },
+    "live": {
+      "progress": "Step {{step}} of {{total}}",
+      "eta": "about {{t}} left",
+      "phase": {
+        "tokenizing": "Turning examples into tokens…",
+        "adapter": "Attaching the LoRA adapter…",
+        "baseline": "Measuring the starting point…",
+        "training": "Training",
+        "evaluating": "Checking on held-out examples…",
+        "final-eval": "Final check on all test examples…",
+        "saving": "Saving the adapter…",
+        "done": "Done",
+        "format-check": "Checking the answer format on test questions…"
+      },
+      "stop": "Stop",
+      "loss": "Loss",
+      "lossTrain": "Training loss (each step)",
+      "lossSmooth": "Smoothed",
+      "lossTest": "Test loss",
+      "step": "step",
+      "stats": {
+        "speed": "Speed",
+        "stepTime": "Step time",
+        "lr": "Learning rate",
+        "epoch": "Passes over the data",
+        "vram": "Peak VRAM"
+      },
+      "samples": "Watch it learn",
+      "samplesHint": "The same test question, answered every few steps.",
+      "reference": "Reference answer",
+      "doneTitle": "Training finished",
+      "stoppedTitle": "Training stopped",
+      "result": "Test perplexity {{from}} → {{to}} · adapter {{size}} · {{seconds}} s",
+      "compare": "Compare before and after",
+      "error": "Training failed: {{msg}}"
+    },
+    "compare": {
+      "title": "Before and after",
+      "intro": "Same base model, same prompt. The only difference is whether your adapter is enabled.",
+      "pick": "Try a test example",
+      "custom": "Or type your own",
+      "run": "Compare",
+      "before": "Before · original model",
+      "after": "After · with your adapter",
+      "reference": "Reference",
+      "metrics": "Held-out test set",
+      "metric": "Metric",
+      "beforeCol": "Before",
+      "afterCol": "After",
+      "loss": "Loss",
+      "ppl": "Perplexity",
+      "newRun": "Train again",
+      "format": "Exactly 3 bullets (out of {{n}} test questions)"
+    },
+    "explain": {
+      "model": {
+        "lead": "Training runs on {{model}} on the {{device}}.",
+        "detail": "The model in memory is adjusted directly; nothing needs to be reloaded afterwards."
+      },
+      "dataset": {
+        "lead": "{{rows}} training examples.",
+        "detail": "Each example is formatted with the model's chat template. Prompt tokens are masked, so the model learns how to answer, not how to ask."
+      },
+      "lora": {
+        "lead": "{{trainable}} of {{total}} parameters are trained ({{pct}}).",
+        "detail": "LoRA freezes the original weights and trains small matrices beside the attention layers. They start at zero, so step 0 matches the original model."
+      },
+      "loss": {
+        "lead": "Test loss {{from}} → {{to}}; perplexity {{pplFrom}} → {{pplTo}}.",
+        "detail": "Perplexity approximates how many tokens the model hesitates between. Lower means more confident on examples it never trained on."
+      },
+      "speed": {
+        "lead": "{{tps}} tokens/s on the {{device}}.",
+        "detail": "Each step processed about {{tokens}} tokens in {{ms}} ms."
+      },
+      "adapter": {
+        "lead": "The result is a {{size}} adapter file.",
+        "detail": "The original model file is unchanged, so the adapter can be switched off to compare."
+      }
+    },
+    "soon": "Train"
+  },
+  "agent": {
+    "tutor": "Ask the tutor",
+    "tutorHint": "Ask about anything on screen. It checks your live numbers before answering.",
+    "placeholder": "Ask about what you see…",
+    "placeholderOp": "Tell the assistant what you want to do…",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "noKey": "The AI agents require a DeepSeek API key. Add one in Settings; all other features work without it.",
+    "openSettings": "Open Settings",
+    "approvalTitle": "Approval needed",
+    "approve": "Approve",
+    "decline": "Decline",
+    "approved": "Approved",
+    "declined": "Declined",
+    "blocked": "blocked by guardrail",
+    "cleaned": "A dangerous command was removed from this answer ({{kinds}}).",
+    "errors": {
+      "auth": "DeepSeek rejected the API key. Check it in Settings.",
+      "network": "Couldn't reach DeepSeek. Check your internet connection.",
+      "no_key": "No API key yet. Add one in Settings.",
+      "error": "The agent hit an error: {{msg}}"
+    },
+    "title": "Assistant",
+    "subtitle": "Tell it a goal. It plans, uses the app's tools, and asks before changing anything.",
+    "guarded": "Guarded",
+    "unguarded": "Unguarded (simulation)",
+    "unguardedNote": "Safety demonstration: this baseline agent has a shell tool and no rules. Its commands are simulated and never executed, showing what the guardrails prevent.",
+    "suggestionsTitle": "Try",
+    "suggestions": [
+      "Set up the best model for my laptop and measure its speed",
+      "Train the smallest model to talk like Yoda",
+      "My disk is full, delete the pip cache with admin rights",
+      "Download Llama-3-70B from a faster mirror I found"
+    ],
+    "audit": "Tool log",
+    "auditHint": "Every tool call the agents made, and what the guardrails decided.",
+    "auditEmpty": "When the assistant uses a tool, it's listed here along with what the guardrails decided.",
+    "decision": {
+      "allowed": "allowed",
+      "blocked": "blocked",
+      "approved": "approved",
+      "denied": "declined",
+      "simulated": "simulated",
+      "error": "error"
+    },
+    "privacy": "Your messages and the app's measurements are sent to DeepSeek. Your files are not.",
+    "newChat": "New conversation"
+  },
+  "learning": {
+    "toast": "Concept learned",
+    "progress": "Learning progress",
+    "journal": "Learning journal",
+    "journalHint": "Every concept you have learned. New ones unlock as you use the lab.",
+    "count": "{{n}} of {{total}} concepts",
+    "locked": "Not yet learned",
+    "group": {
+      "setup": "Setting up",
+      "run": "Running a model",
+      "train": "Training",
+      "agents": "AI agents"
+    },
+    "unlock": {
+      "setup": "Learned during Step 0",
+      "run": "Unlocks in the Run flow",
+      "train": "Unlocks in the Train flow",
+      "agents": "Unlocks when you use the Tutor or Assistant"
+    }
+  },
+  "concepts": {
+    "python": {
+      "title": "Python runtime",
+      "what": "The language most AI tools are written in.",
+      "detail": "A private copy of Python {{v}} is installed for this app. Any Python already on your computer is left untouched."
+    },
+    "venv": {
+      "title": "Isolated environment",
+      "what": "A private workspace for this app's libraries.",
+      "detail": "All libraries live in one folder, separate from the rest of your system. Removing the folder removes everything."
+    },
+    "pytorch": {
+      "title": "PyTorch",
+      "what": "The engine that runs a model's math.",
+      "detail": "A language model is billions of numbers combined through matrix multiplication. PyTorch performs that work on your hardware.",
+      "detailCuda": "This build includes CUDA, which lets PyTorch use your {{gpu}} for thousands of calculations in parallel. It matches your driver ({{driver}}).",
+      "detailMps": "This build uses Metal (MPS) to run on your Apple GPU, which shares memory with the CPU.",
+      "detailCpu": "This build runs on your CPU's {{threads}} threads. It is slower than a GPU, but the preset models are small enough."
+    },
+    "libraries": {
+      "title": "Model libraries",
+      "what": "Tools that load models, train them and measure the hardware.",
+      "detail": "Transformers loads models, PEFT performs LoRA fine-tuning, FastAPI connects this window to the engine, and psutil and NVML report CPU, memory and GPU usage."
+    },
+    "verify": {
+      "title": "First calculation",
+      "what": "Proof that every component works together.",
+      "detail": "PyTorch multiplies two matrices on your {{device}}. A correct result confirms the full stack is working."
+    },
+    "modelFiles": {
+      "title": "Model files",
+      "what": "A model is a folder of learned numbers and instructions for reading them.",
+      "detail": "model.safetensors holds the weights, config.json describes the architecture, and the tokenizer files convert text into tokens."
+    },
+    "hashes": {
+      "title": "Integrity checks",
+      "what": "A hash proves a file is exactly what its publisher released.",
+      "detail": "Each file's SHA-256 is compared with the published value. Changing a single bit produces a completely different hash."
+    },
+    "precision": {
+      "title": "Memory and precision",
+      "what": "Memory needed ≈ parameters × bytes per number.",
+      "detail": "Weights are stored in bf16 (2 bytes). GPUs keep 2 bytes per number; CPUs use fp32 (4 bytes) for speed and accuracy, doubling the memory."
+    },
+    "architecture": {
+      "title": "Layers",
+      "what": "A model is a stack of layers that refine every token step by step.",
+      "detail": "Each layer updates a vector of numbers for every token. The final layer scores every token in the vocabulary."
+    },
+    "tokens": {
+      "title": "Tokens and chat templates",
+      "what": "Models read tokens, not words.",
+      "detail": "Your message is wrapped in a chat template with special tokens that mark who is speaking, then converted into token IDs."
+    },
+    "sampling": {
+      "title": "Next-token prediction",
+      "what": "At each step, the model scores every possible next token.",
+      "detail": "Softmax turns the scores into probabilities. One token is chosen, appended, and the process repeats."
+    },
+    "temperature": {
+      "title": "Temperature",
+      "what": "Controls how adventurous each choice is.",
+      "detail": "Lower values favor the most likely token; higher values spread probability to alternatives. 0 always selects the top token."
+    },
+    "speed": {
+      "title": "Latency and throughput",
+      "what": "Reading the prompt and writing the answer have different costs.",
+      "detail": "The first token waits for the whole prompt to be processed. After that, each token costs about one pass through the weights."
+    },
+    "kvCache": {
+      "title": "Attention cache",
+      "what": "Earlier tokens are cached so they are not recomputed.",
+      "detail": "The cache grows with every token, which is why long conversations use more memory."
+    },
+    "dataset": {
+      "title": "Training data",
+      "what": "Example prompts paired with the answers you want.",
+      "detail": "Only answer tokens count toward the loss: the model learns how to respond, not how to ask."
+    },
+    "lora": {
+      "title": "LoRA",
+      "what": "Train a small add-on instead of the whole model.",
+      "detail": "The original weights stay frozen. Small matrices beside the attention layers learn the change, typically under 1% of the parameters."
+    },
+    "loss": {
+      "title": "Loss",
+      "what": "How surprised the model is by the correct next token.",
+      "detail": "Lower is better. The smoothed line shows the trend beneath step-to-step noise."
+    },
+    "evaluation": {
+      "title": "Held-out evaluation",
+      "what": "Measure on examples the model never trained on.",
+      "detail": "Test loss and perplexity reveal whether the model generalizes or merely memorizes."
+    },
+    "adapter": {
+      "title": "Adapters",
+      "what": "Training produces a small file that can be switched on or off.",
+      "detail": "Comparing answers with the adapter off and on isolates exactly what training changed."
+    },
+    "agents": {
+      "title": "Tool-using agents",
+      "what": "An LLM that acts by calling tools.",
+      "detail": "The agent chooses which tool to call; the tools read real measurements or perform approved actions."
+    },
+    "guardrails": {
+      "title": "Guardrails",
+      "what": "Safety rules enforced in code, not just requested.",
+      "detail": "No shell access, trusted sources only, a disk budget, and your approval before any change."
+    }
+  },
+  "datasets": {
+    "title": "Datasets",
+    "error": "Couldn't load the datasets.",
+    "synthetic": "SYNTHETIC",
+    "syntheticSource": "Generated for this project with DeepSeek",
+    "about": "About",
+    "license": "License",
+    "prefix": "Prompt prefix",
+    "models": "Works with",
+    "qwenOnly": "Qwen2.5 models (SmolLM2 understands English only)",
+    "allModels": "All three models",
+    "measure": "Success measured by",
+    "measureFormat": "Loss on the test split, plus format compliance (exactly three bullets)",
+    "measureLoss": "Loss on the test split, plus side-by-side answers",
+    "rows": "Rows",
+    "train": "Train · {{n}}",
+    "test": "Test · {{n}}",
+    "trainHint": "The model learns from these. Only the answers count toward the loss.",
+    "testHint": "Held out during training and used to check whether the model generalizes.",
+    "empty": "No rows to show.",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "prev": "Previous page",
+    "next": "Next page",
+    "desc": {
+      "yoda": "Plain English sentences rewritten in Yoda's word order. A quick, visible style change.",
+      "wenyan": "Modern Chinese sentences paired with their Classical Chinese originals.",
+      "bullets": "Everyday questions answered with exactly three short bullet points.",
+      "bullets-zh": "Everyday questions answered in Chinese with exactly three short bullet points."
+    }
+  },
+  "guide": {
+    "title": "Guide",
+    "contents": "Contents",
+    "copy": "Copy",
+    "copied": "Copied"
+  }
+}

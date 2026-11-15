@@ -1,0 +1,17 @@
+{
+  "id": "yoda",
+  "name": {
+    "en": "Yoda speech",
+    "zh-CN": "尤达说话方式（英文）",
+    "zh-TW": "尤達說話方式（英文）"
+  },
+  "language": "en",
+  "source": "dvgodoy/yoda_sentences",
+  "revision": "9130a4715603312c0a8e28d981cc46180951de52",
+  "license": "Apache-2.0",
+  "url": "https://huggingface.co/datasets/dvgodoy/yoda_sentences",
+  "instruction": "Say it like Yoda: ",
+  "description": "Plain English sentences rewritten in Yoda's word order.",
+  "trainRows": 660,
+  "testRows": 60
+}

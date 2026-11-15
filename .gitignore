@@ -1,0 +1,63 @@
+# Secrets — never commit API keys
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.python-version.local
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / Electron / web
+node_modules/
+dist/
+dist-electron/
+out/
+release/
+*.tsbuildinfo
+.vite/
+
+# Runtime data created by the app (models, adapters, telemetry, runtime env)
+models/
+adapters/
+runs/
+runtime/
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.ckpt
+
+# Datasets downloaded at runtime (presets are fetched from Hugging Face)
+datasets/cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+
+# Bundled binaries fetched by scripts/fetch-uv.mjs
+resources/bin/
+
+# Local install used during development (scripts/dev-install.mjs)
+.lab-data/
+
+# Local tool config
+.claude/
+.lab-data-cpu/
+
+# Generated at build time; may contain an API key
+build/agent.env
+
+# Documents shared with the team, not part of the repo
+handouts/

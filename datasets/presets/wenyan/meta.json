@@ -1,0 +1,17 @@
+{
+  "id": "wenyan",
+  "name": {
+    "en": "Classical Chinese",
+    "zh-CN": "文言文翻译",
+    "zh-TW": "文言文翻譯"
+  },
+  "language": "zh",
+  "source": "xmj2002/Chinese_modern_classical",
+  "revision": "5d5cb99051fce4da45af1c20dc8e489758c8fc2f",
+  "license": "Apache-2.0",
+  "url": "https://huggingface.co/datasets/xmj2002/Chinese_modern_classical",
+  "instruction": "翻译成文言文：",
+  "description": "Modern Chinese sentences paired with the classical Chinese originals.",
+  "trainRows": 600,
+  "testRows": 60
+}

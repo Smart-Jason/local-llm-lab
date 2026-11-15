@@ -1,0 +1,128 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
+    <img src="assets/logo-light.png" width="96" alt="Local LLM Lab">
+  </picture>
+</p>
+
+<h1 align="center">Local LLM Lab</h1>
+
+<p align="center">在自己的筆電上執行、觀察並微調小型語言模型。</p>
+
+<p align="center">
+  <a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest"><img src="https://img.shields.io/github/v/release/Smart-Jason/local-llm-lab?label=release" alt="最新版本"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-informational" alt="Windows、macOS 與 Linux">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT 授權"></a>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <b>繁體中文</b>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-win-x64.exe"><b>下載 Windows 版</b></a> ·
+  <a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-mac-arm64.dmg"><b>macOS（Apple 晶片）</b></a> ·
+  <a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-linux-x86_64.AppImage"><b>Linux</b></a>
+</p>
+
+![推論實驗室：回答中的每個 token 都可以查看](assets/screenshots/inference-lab.png)
+
+Local LLM Lab 是一款桌面應用程式，讓你透過親手執行一個語言模型來理解它的運作方式。選擇適合你硬體的模型，看它如何選出每一個詞，幾分鐘內完成一次微調，同時即時看到 CPU、GPU 與記憶體的變化。所有運算都在你自己的電腦上完成。
+
+## 功能
+
+- **一步完成安裝。** 首次啟動時，應用程式會偵測你的硬體，並把 Python 與對應版本的 PyTorch（NVIDIA CUDA、Apple 晶片或 CPU）安裝到同一個資料夾中。不需要系統管理員權限，也不需要命令列。
+- **適合筆電的模型。** 提供 SmolLM2 135M、Qwen2.5 0.5B 與 Qwen2.5 1.5B，並依你的電腦給出推薦與理由。所有模型都從 Hugging Face 的固定版本下載，並與官方公布的雜湊值逐一驗證。
+- **看清每一個 token。** 點擊回答中的任意一個詞，就能看到模型當時考慮的 10 個候選與其機率。調整溫度，觀察機率分布的變化；也可以查看模型實際收到的完整提示詞。
+- **用 LoRA 微調。** 內建四個資料集。訓練時即時顯示 loss 曲線與測試集評估，每隔幾步就能看到回答的變化，訓練結束後可以比較開啟與關閉轉接器時的回答。
+- **即時效能面板。** 顯示 CPU、記憶體、GPU 與顯示記憶體的變化曲線，以及每秒產生的 token 數、每步訓練耗時與顯示記憶體峰值。
+- **AI 講解助手與操作助手。** 講解助手會結合你電腦上的實測數據，解釋畫面上的內容。操作助手可以替你使用這個應用程式，例如設定合適的模型並測速；每次下載或訓練之前都會先徵得你的同意。
+- **安全設計。** 操作助手無法執行 shell 指令，只能使用預設模型，磁碟佔用不超過 10 GB，而且它的每個操作都有紀錄。
+- **邊用邊學。** 使用過程中會逐步解鎖各個知識點，內建的使用指南會說明每一個畫面。支援英文、簡體中文與繁體中文，提供淺色與深色主題。
+
+## 螢幕截圖
+
+**訓練**：loss 曲線、即時資源用量，以及同一道測試題每隔幾步的回答。
+
+![用 LoRA 訓練模型](assets/screenshots/training.png)
+
+**訓練前後比較**：同一個模型、同一個提示詞，分別關閉與開啟轉接器。
+
+![比較訓練前後的回答](assets/screenshots/compare.png)
+
+**模型清單**：依你的硬體給出推薦，並估算記憶體用量與速度。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/models.png">
+  <img src="assets/screenshots/models-light.png" alt="模型清單">
+</picture>
+
+## 下載
+
+| 系統 | 安裝檔 | 首次開啟 |
+|---|---|---|
+| Windows 10 / 11（x64） | [LocalLLMLab-win-x64.exe](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-win-x64.exe) | 若出現「Windows 已保護您的電腦」，選擇 **其他資訊 → 仍要執行**。 |
+| macOS 14+（Apple 晶片） | [LocalLLMLab-mac-arm64.dmg](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-mac-arm64.dmg) | 把應用程式拖到「應用程式」資料夾。若 macOS 阻擋開啟，前往 **系統設定 → 隱私權與安全性**，點選 **強制打開**。 |
+| Linux（x64） | [LocalLLMLab-linux-x86_64.AppImage](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-linux-x86_64.AppImage) | 為檔案加上執行權限，然後開啟。 |
+
+安裝檔約 130 MB。首次啟動時會依你的硬體下載 Python 與 PyTorch（0.3 到 3 GB），大約需要 2 到 5 分鐘。安裝檔目前還沒有程式碼簽章，所以第一次開啟時系統會請你確認。
+
+<details>
+<summary>macOS 提示應用程式「已損毀」</summary>
+
+從網路下載的未簽章應用程式可能會出現這個提示。在終端機中執行一次下面的指令，然後重新開啟應用程式：
+
+```bash
+xattr -cr "/Applications/Local LLM Lab.app"
+```
+
+</details>
+
+### 開始之前：新增 DeepSeek API key
+
+講解助手與操作助手使用 DeepSeek API。請在 [platform.deepseek.com](https://platform.deepseek.com) 建立一個 key，然後貼到 **設定 → AI 助手** 中。key 會加密儲存在你的電腦上，只會傳送給 DeepSeek。除了這兩個助手，應用程式的其他功能都不需要 key。
+
+## 系統需求
+
+| | 最低需求 | 建議配置 |
+|---|---|---|
+| 記憶體 | 8 GB | 16 GB |
+| 可用磁碟空間 | 3 GB | 8 GB（使用 NVIDIA 顯示卡時） |
+| GPU | 非必要 | NVIDIA RTX 20 系列以上，或任何 Apple 晶片 Mac |
+
+## 運作方式
+
+```mermaid
+flowchart LR
+  UI["桌面應用程式<br/>(Electron + React)"] <-->|localhost| Engine["本地引擎<br/>(Python, PyTorch, Transformers, PEFT)"]
+  Engine --> HF[("Hugging Face<br/>模型檔案")]
+  UI --> Agents["講解助手與操作助手<br/>(LangGraph)"]
+  Agents -->|工具| Engine
+  Agents --> DS[("DeepSeek API")]
+```
+
+應用程式會啟動一個本地 Python 引擎，由它完成實際的工作：偵測硬體、下載與載入模型、產生文字、LoRA 訓練以及即時監控。兩個助手是以 LangGraph 建構的，只能透過一組固定的工具執行操作；任何會變更你電腦的工具，都會先暫停並等待你的確認。
+
+## 模型與資料集
+
+| 模型 | 大小 | 授權 |
+|---|---|---|
+| [SmolLM2 135M Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) | 0.27 GB | Apache-2.0 |
+| [Qwen2.5 0.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) | 0.99 GB | Apache-2.0 |
+| [Qwen2.5 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) | 3.09 GB | Apache-2.0 |
+
+| 資料集 | 模型會學到什麼 | 來源 |
+|---|---|---|
+| 尤達說話方式 | 尤達的倒裝語序 | [dvgodoy/yoda_sentences](https://huggingface.co/datasets/dvgodoy/yoda_sentences)（Apache-2.0） |
+| 文言文翻譯 | 把現代漢語翻譯成文言文 | [xmj2002/Chinese_modern_classical](https://huggingface.co/datasets/xmj2002/Chinese_modern_classical)（Apache-2.0） |
+| 三點式回答（英文、中文） | 以恰好三點回答問題 | 本專案使用 DeepSeek 產生，並經過規則檢查篩選 |
+
+## 隱私
+
+模型完全在你的電腦上執行。應用程式只在兩種情況下連網：從 Hugging Face 下載模型；以及在你使用兩個助手時，把你的訊息與應用程式的測量數據傳送給 DeepSeek。你的檔案不會被上傳。
+
+## 授權
+
+[MIT](LICENSE)。模型與資料集依各自的授權條款發布，見上表。
+
+<sub>Built with the help of AI coding tools.</sub>

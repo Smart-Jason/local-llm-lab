@@ -1,0 +1,128 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
+    <img src="assets/logo-light.png" width="96" alt="Local LLM Lab">
+  </picture>
+</p>
+
+<h1 align="center">Local LLM Lab</h1>
+
+<p align="center">Run, inspect and fine-tune a small language model on your own laptop.</p>
+
+<p align="center">
+  <a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest"><img src="https://img.shields.io/github/v/release/Smart-Jason/local-llm-lab?label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-informational" alt="Windows, macOS and Linux">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-win-x64.exe"><b>Download for Windows</b></a> ·
+  <a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-mac-arm64.dmg"><b>macOS (Apple Silicon)</b></a> ·
+  <a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-linux-x86_64.AppImage"><b>Linux</b></a>
+</p>
+
+![The Inference lab: every token in the answer can be inspected](assets/screenshots/inference-lab.png)
+
+Local LLM Lab is a desktop app for understanding language models by actually running one. Pick a model that fits your hardware, watch it choose each word, fine-tune it in a couple of minutes, and see your CPU, GPU and memory respond the whole time. Everything runs on your own machine.
+
+## Features
+
+- **One-step setup.** On first launch the app detects your hardware and installs Python and the matching PyTorch build (NVIDIA CUDA, Apple Silicon or CPU) into a single folder. No administrator rights and no terminal.
+- **Models that fit your laptop.** SmolLM2 135M, Qwen2.5 0.5B and Qwen2.5 1.5B, with a recommendation for your machine and the reason behind it. Every model is downloaded from a fixed version on Hugging Face and verified against its published hashes.
+- **See every token.** Click any word in an answer to see the ten candidates the model considered and how likely each one was. Change the temperature and watch the distribution shift, or view the exact prompt the model receives.
+- **Fine-tune with LoRA.** Four ready-to-use datasets. Follow the loss curve and a held-out evaluation live, watch the answers change every few steps, then compare the model with and without your adapter.
+- **Live performance dashboard.** CPU, RAM, GPU and VRAM over time, plus tokens per second, time per training step and peak memory.
+- **An AI tutor and an assistant.** The tutor explains what is on screen using your own measurements. The assistant can operate the app for you, such as setting up the right model and benchmarking it, and asks for approval before every download or training run.
+- **Safe by design.** The assistant has no shell access, can only use the preset models, stays within a 10 GB disk budget, and every action it takes is logged.
+- **Learn as you go.** Concepts unlock as you use the app, and a built-in guide explains every screen. Available in English, Simplified Chinese and Traditional Chinese, with light and dark themes.
+
+## Screenshots
+
+**Training**: the loss curve, live resource usage, and the same test question answered every few steps.
+
+![Training a model with LoRA](assets/screenshots/training.png)
+
+**Before and after**: the same model and prompt, with the adapter off and on.
+
+![Comparing answers before and after training](assets/screenshots/compare.png)
+
+**Models**: a recommendation for your hardware, with memory and speed estimates.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/models.png">
+  <img src="assets/screenshots/models-light.png" alt="The model catalog">
+</picture>
+
+## Download
+
+| System | Installer | First launch |
+|---|---|---|
+| Windows 10 / 11 (x64) | [LocalLLMLab-win-x64.exe](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-win-x64.exe) | If "Windows protected your PC" appears, select **More info → Run anyway**. |
+| macOS 14+ (Apple Silicon) | [LocalLLMLab-mac-arm64.dmg](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-mac-arm64.dmg) | Drag the app into Applications. If macOS blocks it, open **System Settings → Privacy & Security** and select **Open Anyway**. |
+| Linux (x64) | [LocalLLMLab-linux-x86_64.AppImage](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-linux-x86_64.AppImage) | Mark the file as executable, then open it. |
+
+The installer is about 130 MB. The first launch downloads Python and PyTorch for your hardware (0.3 to 3 GB) and takes 2 to 5 minutes. The installers are not code-signed yet, which is why your system asks for confirmation the first time.
+
+<details>
+<summary>macOS says the app is damaged</summary>
+
+This happens with unsigned apps downloaded from the internet. Run this once in Terminal, then open the app again:
+
+```bash
+xattr -cr "/Applications/Local LLM Lab.app"
+```
+
+</details>
+
+### Before you start: add a DeepSeek API key
+
+The tutor and the assistant run on the DeepSeek API. Create a key at [platform.deepseek.com](https://platform.deepseek.com), then paste it into **Settings → AI agents**. The key is stored encrypted on your computer and is only ever sent to DeepSeek. Everything else in the app works without a key.
+
+## System requirements
+
+| | Minimum | Recommended |
+|---|---|---|
+| Memory | 8 GB | 16 GB |
+| Free disk space | 3 GB | 8 GB with an NVIDIA GPU |
+| GPU | Not required | NVIDIA RTX 20 series or newer, or any Apple Silicon Mac |
+
+## How it works
+
+```mermaid
+flowchart LR
+  UI["Desktop app<br/>(Electron + React)"] <-->|localhost| Engine["Local engine<br/>(Python, PyTorch, Transformers, PEFT)"]
+  Engine --> HF[("Hugging Face<br/>model files")]
+  UI --> Agents["Tutor and assistant<br/>(LangGraph)"]
+  Agents -->|tools| Engine
+  Agents --> DS[("DeepSeek API")]
+```
+
+The app starts a local Python engine that does the real work: hardware detection, downloading and loading models, generation, LoRA training and live telemetry. The two agents are LangGraph graphs that can only act through a fixed set of tools, and any tool that changes your computer pauses for your approval.
+
+## Models and datasets
+
+| Model | Size | License |
+|---|---|---|
+| [SmolLM2 135M Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) | 0.27 GB | Apache-2.0 |
+| [Qwen2.5 0.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) | 0.99 GB | Apache-2.0 |
+| [Qwen2.5 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) | 3.09 GB | Apache-2.0 |
+
+| Dataset | What the model learns | Source |
+|---|---|---|
+| Yoda speech | Yoda's word order | [dvgodoy/yoda_sentences](https://huggingface.co/datasets/dvgodoy/yoda_sentences) (Apache-2.0) |
+| Classical Chinese | Modern to classical Chinese | [xmj2002/Chinese_modern_classical](https://huggingface.co/datasets/xmj2002/Chinese_modern_classical) (Apache-2.0) |
+| Three bullets (English, Chinese) | Answering in exactly three bullet points | Generated for this project with DeepSeek and filtered by rule-based checks |
+
+## Privacy
+
+Models run entirely on your computer. The app only connects to the internet to download models from Hugging Face and, if you use the tutor or the assistant, to send your messages and the app's measurements to DeepSeek. Your files are never uploaded.
+
+## License
+
+[MIT](LICENSE). The models and datasets are distributed under their own licenses, listed above.
+
+<sub>Built with the help of AI coding tools.</sub>

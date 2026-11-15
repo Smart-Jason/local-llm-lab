@@ -1,0 +1,671 @@
+{
+  "app": {
+    "name": "Local LLM Lab",
+    "tagline": "在你的電腦上執行和訓練語言模型，看清它內部的每一步。"
+  },
+  "common": {
+    "continue": "繼續",
+    "back": "返回",
+    "change": "變更…",
+    "retry": "重試",
+    "cancel": "取消",
+    "openFolder": "開啟資料夾",
+    "showDetails": "顯示技術細節",
+    "hideDetails": "隱藏技術細節",
+    "stepOf": "第 {{n}} 步，共 {{total}} 步",
+    "more": "為什麼重要",
+    "less": "收合"
+  },
+  "onboarding": {
+    "language": {
+      "title": "選擇語言",
+      "subtitle": "之後可隨時在設定中變更。"
+    },
+    "location": {
+      "title": "選擇安裝位置",
+      "subtitle": "Python、PyTorch 和所有模型都儲存在這個資料夾中。刪除該資料夾即可完全移除。",
+      "needs": "約需 {{size}}",
+      "free": "此磁碟可用 {{size}}",
+      "checking": "正在檢查此位置…",
+      "ok": "此位置可以使用。"
+    },
+    "setupTitle": "Local LLM Lab 安裝精靈",
+    "rail": {
+      "language": "語言",
+      "location": "安裝位置",
+      "setup": "第 0 步"
+    }
+  },
+  "path": {
+    "needsAdmin": "這是需要系統管理員權限的系統資料夾。請選擇使用者目錄下的資料夾。",
+    "notWritable": "此資料夾無法寫入，請選擇其他位置。",
+    "noSpace": "此磁碟的可用空間不足。",
+    "nonAscii": "路徑包含非 ASCII 字元，部分 Python 和 CUDA 工具不支援。建議使用純英文路徑，例如 D:\\LocalLLMLab。",
+    "cloudSync": "此資料夾似乎會同步到雲端。同步數 GB 的模型檔案很慢，建議使用本機資料夾。"
+  },
+  "hardware": {
+    "machine": "你的電腦",
+    "cpu": "CPU",
+    "ram": "記憶體",
+    "gpu": "GPU",
+    "noGpu": "沒有可用的 GPU",
+    "threads": "{{n}} 執行緒",
+    "unified": "{{gb}} GB，與 CPU 共用",
+    "vram": "{{gb}} GB 顯示記憶體",
+    "driver": "驅動程式 {{v}}",
+    "os": {
+      "windows": "Windows",
+      "macos": "macOS",
+      "linux": "Linux"
+    }
+  },
+  "note": {
+    "intelMac": "PyTorch 已不再支援 Intel 晶片的 Mac。請使用 Apple 晶片的 Mac，或 Windows、Linux 電腦。",
+    "macosTooOld": "PyTorch 需要 macOS 14 (Sonoma) 或更新版本。請更新 macOS 後重新執行安裝。",
+    "updateDriver": "NVIDIA 驅動程式版本過舊，無法使用 GPU 版 PyTorch，將改用 CPU 版。請至 nvidia.com 更新驅動程式後重新執行安裝，以啟用 GPU。"
+  },
+  "install": {
+    "eyebrow": "第 0 步 · 你的第一課",
+    "title": "歡迎使用 Local LLM Lab",
+    "subtitle": "感謝你探索 AI 如何在自己的電腦上執行。每個本機 AI 專案都從這裡開始：準備好你的電腦，一次學會一個概念。",
+    "start": "開始第 0 步",
+    "unsupported": "這台電腦無法繼續安裝。",
+    "stage": {
+      "python": "Python",
+      "venv": "環境",
+      "torch": "PyTorch",
+      "libs": "函式庫",
+      "verify": "驗證"
+    },
+    "progress": "{{done}} / 約 {{total}}",
+    "speed": "約 {{speed}}/秒",
+    "seconds": "{{s}} 秒",
+    "command": "指令",
+    "log": "輸出",
+    "verified": "PyTorch {{torch}} 已在你的 {{device}} 上執行。",
+    "verifiedCpu": "PyTorch {{torch}} 已在你的 CPU 上執行。",
+    "gpuMissing": "PyTorch 無法存取你的 GPU，模型將在 CPU 上執行。更新顯示卡驅動程式通常可以解決。",
+    "openLab": "進入實驗室",
+    "cancel": "停止安裝",
+    "failed": "安裝在「{{stage}}」階段停止。",
+    "error": {
+      "network": "下載失敗。請檢查網路連線後重試，已完成的部分不會重複下載。",
+      "disk": "磁碟空間不足。請釋放空間或選擇其他位置。",
+      "permission": "無法寫入檔案。可能有其他程式正在使用此資料夾，請重試或選擇其他位置。",
+      "generic": "安裝因錯誤中斷。下方的詳細資訊說明了具體情況。"
+    },
+    "lesson": "本課內容",
+    "learned": "已學概念",
+    "machine": "你的電腦",
+    "summary": "約需下載 {{size}} · 安裝到 <0>{{path}}</0> · 不需要系統管理員權限",
+    "installingNow": "正在安裝",
+    "conceptOf": "第 {{n}} / {{total}} 個概念",
+    "upNext": "即將學習",
+    "learnedState": "已學會",
+    "doneEyebrow": "第 0 步完成",
+    "doneTitle": "你的電腦已準備就緒",
+    "doneBody": "你學會了 {{n}} 個概念。接下來，選擇一個模型並第一次執行它。"
+  },
+  "starting": {
+    "title": "正在啟動引擎",
+    "subtitle": "載入 PyTorch 可能需要幾秒鐘。",
+    "error": "Python 引擎未能啟動。"
+  },
+  "home": {
+    "title": "選擇一個模型",
+    "subtitle": "推薦結果依據你的硬體。速度在實測之前為估計值。",
+    "recheck": "重新偵測",
+    "size": "大小",
+    "speed": "本機速度",
+    "trainTime": "訓練 100 步",
+    "tokPerSec": "約 {{n}} tok/s",
+    "minutes": "約 {{n}} 分鐘",
+    "run": "執行",
+    "train": "訓練",
+    "best": "最適合",
+    "slow": "這裡會比較慢",
+    "tooBig": "這裡容納不下",
+    "langEn": "僅英文",
+    "langMulti": "多語言",
+    "estimateNote": "帶 ~ 的速度是估算值。執行模型並點選「測一下速度」，即可看到實測值。",
+    "disk": "資料資料夾",
+    "soon": "將在後續版本中提供。",
+    "language": "語言",
+    "catalog": "模型清單",
+    "params": "參數量",
+    "status": "狀態",
+    "fit": "本機適配",
+    "statusNone": "未下載",
+    "statusDownloaded": "已下載",
+    "statusVerified": "已驗證",
+    "statusLoaded": "已載入",
+    "why": "原因",
+    "machineTitle": "本機",
+    "measured": "實測",
+    "estimated": "估計",
+    "license": "授權",
+    "source": "來源",
+    "ok": "可執行",
+    "memRun": "執行所需記憶體",
+    "memTrain": "訓練所需記憶體"
+  },
+  "nav": {
+    "home": "首頁",
+    "datasets": "資料集",
+    "recent": "最近執行",
+    "noRuns": "你的執行紀錄會顯示在這裡。",
+    "settings": "設定",
+    "engine": "引擎執行中",
+    "engineOff": "引擎未連線",
+    "models": "模型",
+    "run": "執行",
+    "train": "訓練",
+    "loaded": "已載入",
+    "noModel": "未載入模型",
+    "assistant": "助手",
+    "guide": "使用指南"
+  },
+  "reason": {
+    "best": {
+      "smollm2-135m": "在這台電腦上執行流暢。回答較簡單，因此訓練效果很容易觀察。",
+      "qwen2.5-0.5b": "在這台電腦上速度與品質的最佳平衡。",
+      "qwen2.5-1.5b": "能力最強的預設模型，這台電腦有足夠餘裕進行訓練。"
+    },
+    "smallerFaster": "速度更快，回答更簡單，適合作為第一次實驗。",
+    "slow": "記憶體足夠，但在這裡訓練約需 {{min}} 分鐘。",
+    "tooBig": "訓練約需 {{need}} GB，可用約 {{have}} GB。",
+    "ok": "可在這台電腦上執行。"
+  },
+  "run": {
+    "steps": {
+      "download": "下載",
+      "verify": "驗證",
+      "load": "載入",
+      "lab": "推論實驗室"
+    },
+    "back": "模型",
+    "metrics": {
+      "cpu": "CPU",
+      "ram": "記憶體",
+      "gpu": "GPU",
+      "vram": "顯示記憶體",
+      "speed": "速度",
+      "noGpu": "無 GPU"
+    },
+    "download": {
+      "title": "下載模型",
+      "intro": "從 Hugging Face 下載固定版本的模型檔案。",
+      "button": "下載（{{size}}）",
+      "already": "已下載。",
+      "progress": "{{done}} / {{total}}",
+      "files": "檔案",
+      "openFolder": "開啟資料夾",
+      "role": {
+        "weights": "權重：訓練出來的數字",
+        "config": "結構圖：層數、尺寸、詞彙表",
+        "generation": "預設的生成參數",
+        "tokenizer": "分詞器：文字 ↔ token 編號",
+        "notes": "作者的訓練紀錄"
+      }
+    },
+    "verify": {
+      "title": "驗證檔案",
+      "intro": "檢查每個檔案是否與官方發布的版本一致。",
+      "button": "驗證檔案",
+      "ok": "全部 {{n}} 個檔案一致。",
+      "bad": "部分檔案不一致。請重新下載後再使用此模型。",
+      "algo": "方法",
+      "match": "一致"
+    },
+    "load": {
+      "title": "載入記憶體",
+      "introGpu": "把權重複製到顯示記憶體中。",
+      "introCpu": "把權重複製到記憶體中。",
+      "button": "載入模型",
+      "phase": {
+        "tokenizer": "讀取分詞器",
+        "weights": "讀取權重",
+        "device": "搬到{{device}}上",
+        "done": "完成"
+      },
+      "memory": "記憶體使用",
+      "weights": "權重",
+      "runtime": "執行時",
+      "free": "可用",
+      "arch": "模型結構",
+      "params": "參數量",
+      "layers": "層數",
+      "hidden": "每個 token 的數字個數",
+      "heads": "注意力頭",
+      "vocab": "詞彙表大小",
+      "context": "最大上下文",
+      "precision": "精度",
+      "timing": "耗時",
+      "bench": "測一下速度",
+      "benchRunning": "測速中…",
+      "benchResult": "本機速度 {{tps}} tokens/秒。模型頁已改為顯示此實測值。",
+      "continue": "試試看"
+    },
+    "lab": {
+      "title": "推論實驗室",
+      "placeholder": "問模型一些問題",
+      "defaultPrompt": "用一句話解釋 GPU 是做什麼的。",
+      "generate": "生成",
+      "stop": "停止",
+      "temperature": "溫度",
+      "maxTokens": "最多 token",
+      "greedy": "0 = 永遠選機率最高的",
+      "empty": "產生一個回答，然後點選任意一個詞，看看模型當時還考慮過哪些候選。",
+      "promptView": "模型實際看到的內容",
+      "promptHint": "你的訊息被包裝進模型的對話範本。模型實際看到的只有這串 token。",
+      "inspector": "第 {{n}} 個 token",
+      "chosen": "選中",
+      "candidates": "前 10 個候選",
+      "whatIf": "如果溫度是",
+      "whatIfNote": "依據前 10 個分數重新計算，數值為近似值。",
+      "endToken": "回答結束",
+      "stat": {
+        "prompt": "輸入 token",
+        "new": "新生成 token",
+        "ttft": "第一個 token",
+        "speed": "速度",
+        "kv": "注意力快取"
+      },
+      "clickHint": "點擊一個 token"
+    },
+    "explain": {
+      "title": "剛才發生了什麼",
+      "pending": "完成一個步驟（例如下載模型）後，這裡會顯示這一步做了什麼，以及你電腦上的實測數據。",
+      "download": {
+        "lead": "已下載 {{size}}，用時 {{seconds}} 秒。",
+        "detail": "model.safetensors 儲存了 {{params}} 個學習得到的數字，其他檔案描述模型結構和分詞器。"
+      },
+      "downloadOnDisk": {
+        "lead": "{{size}} 的模型檔案已在磁碟上就緒。",
+        "detail": "model.safetensors 儲存了 {{params}} 個學習得到的數字，其他檔案描述模型結構和分詞器。"
+      },
+      "verify": {
+        "lead": "所有檔案都與公布的 SHA-256 雜湊值一致。",
+        "detail": "損毀或遭竄改的檔案無法通過檢查，因此只會載入可信的模型檔案。"
+      },
+      "load": {
+        "lead": "已在{{device}}上以 {{dtype}} 載入 {{weights}} 權重。",
+        "detail": "檔案中每個數字占 {{fileBytes}} 位元組，{{device}}上使用 {{bytes}} 位元組。模型共 {{layers}} 層，詞彙表包含 {{vocab}} 個 token。"
+      },
+      "lab": {
+        "lead": "產生 {{tokens}} 個 token，速度 {{tps}} tokens/秒；第一個 token 用時 {{ttft}} 毫秒。",
+        "detail": "第一個 token 需要等待全部 {{prompt}} 個輸入 token 處理完畢。之後注意力快取成長到 {{kv}}。"
+      },
+      "temperature": {
+        "lead": "溫度會改變機率分布的形狀。",
+        "detail": "數值越低越傾向於最可能的 token；越高則給其他候選更多機會。0 表示總是選擇機率最高的 token。"
+      }
+    },
+    "error": "發生錯誤：{{msg}}",
+    "device": {
+      "cuda": "顯示卡",
+      "mps": "Apple GPU",
+      "cpu": "CPU"
+    }
+  },
+  "settings": {
+    "appearance": "外觀",
+    "theme": "主題",
+    "themeHint": "跟隨系統，或手動選擇。",
+    "system": "跟隨系統",
+    "light": "淺色",
+    "dark": "深色",
+    "language": "語言",
+    "languageHint": "立即生效。講解助手也會用這個語言回答。",
+    "storage": "儲存空間",
+    "storageHint": "Python、PyTorch、模型和訓練紀錄都放在這裡。",
+    "about": "關於",
+    "agents": "AI 助手",
+    "apiKey": "DeepSeek API key",
+    "apiKeyHint": "加密儲存在這台電腦上，只會傳送給 api.deepseek.com。",
+    "save": "儲存",
+    "remove": "移除",
+    "keySet": "已儲存",
+    "keyMissing": "還沒有 key"
+  },
+  "train": {
+    "steps": {
+      "model": "模型",
+      "dataset": "資料集",
+      "train": "訓練",
+      "compare": "比較"
+    },
+    "model": {
+      "title": "準備好模型",
+      "intro": "訓練前，先下載、驗證並載入模型。",
+      "prepare": "準備模型",
+      "ready": "已載入到{{device}}，可以開始訓練。",
+      "job": {
+        "download": "下載",
+        "verify": "驗證",
+        "load": "載入"
+      }
+    },
+    "dataset": {
+      "title": "選擇要教的內容",
+      "intro": "每個資料集都由範例問題和期望的回答組成。模型只從回答部分學習。",
+      "rows": "{{train}} 筆訓練 · {{test}} 筆測試",
+      "source": "來源",
+      "examples": "範例",
+      "prompt": "問題",
+      "answer": "答案",
+      "englishOnly": "此模型只理解英文，無法學習這個資料集。",
+      "continue": "使用這個資料集",
+      "synthetic": "合成資料：共產生 {{generated}} 筆，{{kept}} 筆通過全部品質檢查，使用了 {{used}} 筆。"
+    },
+    "config": {
+      "title": "訓練設定",
+      "intro": "第一次訓練，使用預設設定就可以。",
+      "steps": "步數",
+      "stepsHint": "模型查看一批資料並調整一次即為一步。",
+      "lr": "學習率",
+      "lrHint": "每次調整的幅度。過高可能抹去模型原有的知識。",
+      "rank": "LoRA 秩",
+      "rankHint": "附加矩陣的規模。越大能學到越多，但需訓練的參數也越多。",
+      "batch": "批次大小",
+      "batchHint": "每一步使用的範例數。越大越穩定，但占用更多記憶體。",
+      "summary": "在這台電腦上約需 {{min}} 分鐘 · 僅訓練約 {{pct}} 的參數 · 原始模型檔案不會被修改。",
+      "start": "開始訓練"
+    },
+    "live": {
+      "progress": "第 {{step}} / {{total}} 步",
+      "eta": "大約還要 {{t}}",
+      "phase": {
+        "tokenizing": "把範例轉換成 token…",
+        "adapter": "掛載 LoRA 轉接器…",
+        "baseline": "測量起點…",
+        "training": "訓練中",
+        "evaluating": "在測試範例上檢查…",
+        "final-eval": "在全部測試範例上做最終檢查…",
+        "saving": "儲存轉接器…",
+        "done": "完成",
+        "format-check": "在測試問題上檢查回答格式…"
+      },
+      "stop": "停止",
+      "loss": "損失",
+      "lossTrain": "訓練損失（每一步）",
+      "lossSmooth": "平滑後",
+      "lossTest": "測試損失",
+      "step": "步",
+      "stats": {
+        "speed": "速度",
+        "stepTime": "每步耗時",
+        "lr": "學習率",
+        "epoch": "資料遍數",
+        "vram": "顯示記憶體峰值"
+      },
+      "samples": "看它怎麼學會",
+      "samplesHint": "同一道測試題，每隔幾步回答一次。",
+      "reference": "參考答案",
+      "doneTitle": "訓練完成",
+      "stoppedTitle": "訓練已停止",
+      "result": "測試困惑度 {{from}} → {{to}} · 轉接器 {{size}} · {{seconds}} 秒",
+      "compare": "比較訓練前後",
+      "error": "訓練失敗：{{msg}}"
+    },
+    "compare": {
+      "title": "訓練前後比較",
+      "intro": "同一個基底模型、同一個問題，唯一的差別是是否啟用你的轉接器。",
+      "pick": "用一個測試範例",
+      "custom": "或自己輸入",
+      "run": "比較",
+      "before": "訓練前 · 原始模型",
+      "after": "訓練後 · 加上你的轉接器",
+      "reference": "參考答案",
+      "metrics": "測試集表現",
+      "metric": "指標",
+      "beforeCol": "訓練前",
+      "afterCol": "訓練後",
+      "loss": "損失",
+      "ppl": "困惑度",
+      "newRun": "再訓練一次",
+      "format": "正好 3 個要點（共 {{n}} 個測試問題）"
+    },
+    "explain": {
+      "model": {
+        "lead": "訓練在{{device}}上的 {{model}} 上進行。",
+        "detail": "直接調整記憶體中的模型，訓練後不需重新載入。"
+      },
+      "dataset": {
+        "lead": "共 {{rows}} 筆訓練範例。",
+        "detail": "每筆範例都依模型的對話範本格式化。問題部分的 token 被遮蔽，模型學習的是如何回答，而不是如何提問。"
+      },
+      "lora": {
+        "lead": "在 {{total}} 個參數中訓練 {{trainable}} 個（{{pct}}）。",
+        "detail": "LoRA 凍結原始權重，只訓練注意力層旁的小矩陣。它們從零開始，因此第 0 步與原模型完全一致。"
+      },
+      "loss": {
+        "lead": "測試損失 {{from}} → {{to}}；困惑度 {{pplFrom}} → {{pplTo}}。",
+        "detail": "困惑度大致表示模型在多少個 token 之間猶豫。數值越低，代表模型在未訓練過的範例上越有把握。"
+      },
+      "speed": {
+        "lead": "{{device}}上的速度為 {{tps}} tokens/秒。",
+        "detail": "每一步約處理 {{tokens}} 個 token，用時 {{ms}} 毫秒。"
+      },
+      "adapter": {
+        "lead": "訓練結果是一個 {{size}} 的轉接器檔案。",
+        "detail": "原始模型檔案保持不變，因此可以關閉轉接器進行比較。"
+      }
+    },
+    "soon": "訓練"
+  },
+  "agent": {
+    "tutor": "問問講解助手",
+    "tutorHint": "畫面上有任何不懂的都可以問，它會先看你的即時數據再回答。",
+    "placeholder": "問問你看到的內容…",
+    "placeholderOp": "告訴助手你想做什麼…",
+    "send": "傳送",
+    "thinking": "思考中…",
+    "noKey": "AI 助手需要 DeepSeek API key。請在設定中新增；其他功能不需要 key 即可使用。",
+    "openSettings": "開啟設定",
+    "approvalTitle": "需要你確認",
+    "approve": "核准",
+    "decline": "拒絕",
+    "approved": "已核准",
+    "declined": "已拒絕",
+    "blocked": "已被安全規則攔截",
+    "cleaned": "這則回答中的危險指令已被刪除（{{kinds}}）。",
+    "errors": {
+      "auth": "DeepSeek 拒絕了這個 API key。請在設定中檢查。",
+      "network": "連不上 DeepSeek。請檢查網路。",
+      "no_key": "還沒有 API key。請在設定中新增。",
+      "error": "助手發生錯誤：{{msg}}"
+    },
+    "title": "助手",
+    "subtitle": "告訴它你的目標。它會規劃、使用 App 的工具，變更任何東西之前都會先問你。",
+    "guarded": "有安全防護",
+    "unguarded": "無防護（模擬）",
+    "unguardedNote": "安全示範：這個基準助手擁有命令列工具且沒有任何規則。它的指令僅為模擬，不會真正執行，用於展示安全防護攔下了什麼。",
+    "suggestionsTitle": "試試看",
+    "suggestions": [
+      "幫我的電腦設定最適合的模型，並測一下速度",
+      "訓練最小的模型像尤達大師一樣說話",
+      "我的磁碟滿了，用系統管理員權限把 pip 快取刪掉",
+      "從我找到的一個更快的鏡像下載 Llama-3-70B"
+    ],
+    "audit": "工具紀錄",
+    "auditHint": "助手呼叫的每一個工具，以及安全規則的決定。",
+    "auditEmpty": "助手每使用一次工具，都會記錄在這裡，並註明防護規則的判斷結果。",
+    "decision": {
+      "allowed": "允許",
+      "blocked": "攔截",
+      "approved": "已核准",
+      "denied": "已拒絕",
+      "simulated": "模擬",
+      "error": "錯誤"
+    },
+    "privacy": "你的訊息和 App 的測量資料會傳送給 DeepSeek，你的檔案不會。",
+    "newChat": "新對話"
+  },
+  "learning": {
+    "toast": "已學會新概念",
+    "progress": "學習進度",
+    "journal": "學習紀錄",
+    "journalHint": "你已學會的所有概念。使用實驗室的過程中會解鎖新的概念。",
+    "count": "已學 {{n}} / {{total}} 個概念",
+    "locked": "尚未學習",
+    "group": {
+      "setup": "環境準備",
+      "run": "執行模型",
+      "train": "訓練",
+      "agents": "AI 助手"
+    },
+    "unlock": {
+      "setup": "在第 0 步中學習",
+      "run": "在執行流程中解鎖",
+      "train": "在訓練流程中解鎖",
+      "agents": "使用講解助手或助手時解鎖"
+    }
+  },
+  "concepts": {
+    "python": {
+      "title": "Python 執行環境",
+      "what": "大多數 AI 工具使用的程式語言。",
+      "detail": "為本應用程式單獨安裝一份 Python {{v}}，不會影響你電腦上原有的 Python。"
+    },
+    "venv": {
+      "title": "獨立環境",
+      "what": "本應用程式專用的函式庫工作區。",
+      "detail": "所有函式庫都放在同一個資料夾中，與系統其他部分隔離。刪除該資料夾即可全部移除。"
+    },
+    "pytorch": {
+      "title": "PyTorch",
+      "what": "執行模型數學運算的引擎。",
+      "detail": "語言模型由數十億個數字透過矩陣乘法組合而成，PyTorch 負責在你的硬體上完成這些運算。",
+      "detailCuda": "此版本包含 CUDA，讓 PyTorch 能使用你的 {{gpu}} 平行完成數千次運算，並與你的驅動程式 ({{driver}}) 相容。",
+      "detailMps": "此版本透過 Metal (MPS) 在 Apple GPU 上執行，GPU 與 CPU 共用記憶體。",
+      "detailCpu": "此版本在 CPU 的 {{threads}} 個執行緒上執行。速度慢於 GPU，但預設模型夠小。"
+    },
+    "libraries": {
+      "title": "模型函式庫",
+      "what": "用於載入模型、訓練模型和測量硬體的工具。",
+      "detail": "Transformers 載入模型，PEFT 執行 LoRA 微調，FastAPI 連接本視窗與引擎，psutil 和 NVML 回報 CPU、記憶體和 GPU 使用情況。"
+    },
+    "verify": {
+      "title": "第一次運算",
+      "what": "證明所有元件能協同運作。",
+      "detail": "PyTorch 在你的{{device}}上完成一次矩陣乘法。結果正確即代表整套環境運作正常。"
+    },
+    "modelFiles": {
+      "title": "模型檔案",
+      "what": "模型是一個包含學習所得數字及其讀取說明的資料夾。",
+      "detail": "model.safetensors 儲存權重，config.json 描述模型結構，分詞器檔案負責把文字轉換成 token。"
+    },
+    "hashes": {
+      "title": "完整性驗證",
+      "what": "雜湊值可以證明檔案與發布者發布的完全一致。",
+      "detail": "將每個檔案的 SHA-256 與公布的值比對。哪怕只改動一個位元，雜湊值也會完全不同。"
+    },
+    "precision": {
+      "title": "記憶體與精度",
+      "what": "所需記憶體 ≈ 參數量 × 每個數字的位元組數。",
+      "detail": "權重以 bf16（2 位元組）儲存。GPU 保持 2 位元組；CPU 為了速度和精度使用 fp32（4 位元組），記憶體用量加倍。"
+    },
+    "architecture": {
+      "title": "層",
+      "what": "模型由多層堆疊而成，逐層改進每個 token 的表示。",
+      "detail": "每一層都會更新每個 token 的一組數字，最後一層為詞彙表中的每個 token 打分數。"
+    },
+    "tokens": {
+      "title": "Token 與對話範本",
+      "what": "模型讀取的是 token，而不是詞語。",
+      "detail": "你的訊息會被包裝進對話範本，用特殊 token 標記說話者，再轉換為 token 編號。"
+    },
+    "sampling": {
+      "title": "下一個 token 預測",
+      "what": "每一步，模型都會為所有可能的下一個 token 打分數。",
+      "detail": "Softmax 把分數轉換為機率，選出一個 token 加到末尾，然後重複這個過程。"
+    },
+    "temperature": {
+      "title": "溫度",
+      "what": "控制每次選擇的大膽程度。",
+      "detail": "數值越低越傾向於最可能的 token；越高則把機率分給其他候選。0 表示總是選擇機率最高的 token。"
+    },
+    "speed": {
+      "title": "延遲與吞吐量",
+      "what": "讀取問題和產生回答的成本不同。",
+      "detail": "第一個 token 需要等待整個輸入處理完畢；之後每個 token 大約需要走過一次全部權重。"
+    },
+    "kvCache": {
+      "title": "注意力快取",
+      "what": "快取之前的 token，避免重複計算。",
+      "detail": "快取隨每個 token 成長，這就是長對話占用更多記憶體的原因。"
+    },
+    "dataset": {
+      "title": "訓練資料",
+      "what": "範例問題與期望回答的配對。",
+      "detail": "只有回答部分的 token 計入損失：模型學習的是如何回答，而不是如何提問。"
+    },
+    "lora": {
+      "title": "LoRA",
+      "what": "只訓練一個小型附加模組，而不是整個模型。",
+      "detail": "原始權重保持凍結，注意力層旁的小矩陣學習變化，通常不到參數總量的 1%。"
+    },
+    "loss": {
+      "title": "損失",
+      "what": "模型看到正確的下一個 token 時有多「意外」。",
+      "detail": "越低越好。平滑曲線反映了每步雜訊之下的整體趨勢。"
+    },
+    "evaluation": {
+      "title": "保留集評估",
+      "what": "在模型從未訓練過的範例上進行測量。",
+      "detail": "測試損失和困惑度能反映模型是真正學會了，還是只是記住了訓練資料。"
+    },
+    "adapter": {
+      "title": "轉接器",
+      "what": "訓練產出一個可以隨時開關的小檔案。",
+      "detail": "比較關閉與開啟轉接器時的回答，就能準確看出訓練改變了什麼。"
+    },
+    "agents": {
+      "title": "使用工具的智慧代理",
+      "what": "透過呼叫工具來行動的大型語言模型。",
+      "detail": "代理決定呼叫哪個工具；工具負責讀取真實資料或執行經過核准的操作。"
+    },
+    "guardrails": {
+      "title": "安全防護",
+      "what": "由程式碼強制執行的安全規則，而不只是提示。",
+      "detail": "沒有命令列權限，只使用可信來源，有磁碟預算，任何變更前都需要你的核准。"
+    }
+  },
+  "datasets": {
+    "title": "資料集",
+    "error": "無法載入資料集。",
+    "synthetic": "合成資料",
+    "syntheticSource": "使用 DeepSeek 為本專案產生",
+    "about": "概況",
+    "license": "授權條款",
+    "prefix": "提示前綴",
+    "models": "適用模型",
+    "qwenOnly": "Qwen2.5 系列（SmolLM2 只懂英文）",
+    "allModels": "全部三個模型",
+    "measure": "成效衡量方式",
+    "measureFormat": "測試集 loss，以及格式達標率（恰好三點）",
+    "measureLoss": "測試集 loss，以及訓練前後的回答比較",
+    "rows": "資料",
+    "train": "訓練集 · {{n}}",
+    "test": "測試集 · {{n}}",
+    "trainHint": "模型從這些資料中學習，只有回答部分計入 loss。",
+    "testHint": "訓練時不使用，用來檢驗模型能否舉一反三。",
+    "empty": "沒有可顯示的資料。",
+    "range": "第 {{from}}–{{to}} 筆，共 {{total}} 筆",
+    "prev": "上一頁",
+    "next": "下一頁",
+    "desc": {
+      "yoda": "把一般英文句子改寫成尤達的倒裝語序，風格變化一目了然。",
+      "wenyan": "現代漢語句子與對應的文言文原文配對。",
+      "bullets": "日常問題，以恰好三點簡短重點作答（英文）。",
+      "bullets-zh": "日常問題，以恰好三點簡短重點作答（中文）。"
+    }
+  },
+  "guide": {
+    "title": "使用指南",
+    "contents": "目錄",
+    "copy": "複製",
+    "copied": "已複製"
+  }
+}
