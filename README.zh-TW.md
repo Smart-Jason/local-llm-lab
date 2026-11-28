@@ -43,6 +43,14 @@ Local LLM Lab 是一款桌面應用程式，讓你透過親手執行一個語言
 
 ## 螢幕截圖
 
+**親手安裝**：每個元件對應一條由你輸入的指令。應用程式會講解這條指令、拒絕課程範圍以外的操作，並檢查結果。
+
+![在第 0 步親手安裝 PyTorch](assets/screenshots/setup.png)
+
+**系統架構**：從 GPU 到視窗的每一層，以及你電腦上的版本和資料夾。跟隨一個請求，可以看到它依序經過哪些部分。
+
+![系統架構頁面：跟隨一次產生回答](assets/screenshots/architecture.png)
+
 **訓練**：loss 曲線、即時資源用量，以及同一道測試題每隔幾步的回答。
 
 ![用 LoRA 訓練模型](assets/screenshots/training.png)
@@ -66,7 +74,7 @@ Local LLM Lab 是一款桌面應用程式，讓你透過親手執行一個語言
 | macOS 14+（Apple 晶片） | [LocalLLMLab-mac-arm64.dmg](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-mac-arm64.dmg) | 把應用程式拖到「應用程式」資料夾。若 macOS 阻擋開啟，前往 **系統設定 → 隱私權與安全性**，點選 **強制打開**。 |
 | Linux（x64） | [LocalLLMLab-linux-x86_64.AppImage](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-linux-x86_64.AppImage) | 為檔案加上執行權限，然後開啟。 |
 
-安裝檔約 130 MB。首次啟動時會依你的硬體下載 Python 與 PyTorch（0.3 到 3 GB），大約需要 2 到 5 分鐘。安裝檔目前還沒有程式碼簽章，所以第一次開啟時系統會請你確認。
+安裝檔約 130 MB。首次啟動時，你可以一步步親手安裝，或一鍵安裝適合你硬體的 Python 與 PyTorch（0.3 到 3 GB），下載大約需要 2 到 5 分鐘。安裝檔目前還沒有程式碼簽章，所以第一次開啟時系統會請你確認。
 
 <details>
 <summary>macOS 提示應用程式「已損毀」</summary>

@@ -43,6 +43,14 @@ Local LLM Lab is a desktop app for understanding language models by actually run
 
 ## Screenshots
 
+**Set up by hand**: each component is one command you type. The app explains it, refuses anything outside the lesson, and checks the result.
+
+![Installing PyTorch by hand in Step 0](assets/screenshots/setup.png)
+
+**Architecture**: every layer from the GPU up to the window, with the versions and folders on your machine. Follow a request to see which parts it passes through.
+
+![The Architecture page following one generated reply](assets/screenshots/architecture.png)
+
 **Training**: the loss curve, live resource usage, and the same test question answered every few steps.
 
 ![Training a model with LoRA](assets/screenshots/training.png)
@@ -66,7 +74,7 @@ Local LLM Lab is a desktop app for understanding language models by actually run
 | macOS 14+ (Apple Silicon) | [LocalLLMLab-mac-arm64.dmg](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-mac-arm64.dmg) | Drag the app into Applications. If macOS blocks it, open **System Settings → Privacy & Security** and select **Open Anyway**. |
 | Linux (x64) | [LocalLLMLab-linux-x86_64.AppImage](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-linux-x86_64.AppImage) | Mark the file as executable, then open it. |
 
-The installer is about 130 MB. The first launch downloads Python and PyTorch for your hardware (0.3 to 3 GB) and takes 2 to 5 minutes. The installers are not code-signed yet, which is why your system asks for confirmation the first time.
+The installer is about 130 MB. On first launch you install Python and PyTorch for your hardware (0.3 to 3 GB), either step by step or in one click; the download takes 2 to 5 minutes. The installers are not code-signed yet, which is why your system asks for confirmation the first time.
 
 <details>
 <summary>macOS says the app is damaged</summary>
