@@ -31,6 +31,11 @@ import {
   Square,
   Sun,
   TrendingDown,
+  Code2,
+  Hand,
+  Network,
+  Terminal,
+  Wand2,
   type LucideIcon,
 } from "lucide-react";
 import { Badge } from "./ui";
@@ -133,6 +138,11 @@ const ICONS: Record<string, LucideIcon> = {
   award: Award,
   link: ExternalLink,
   recheck: RefreshCw,
+  architecture: Network,
+  hand: Hand,
+  code: Code2,
+  terminal: Terminal,
+  auto: Wand2,
 };
 
 function Icon({ name }: { name: string }) {

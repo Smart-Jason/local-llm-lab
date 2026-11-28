@@ -1,4 +1,7 @@
-"""Run at the end of installation: proves PyTorch imports and can do math on the chosen device."""
+"""Run at the end of installation: proves PyTorch imports and can do math on the chosen device.
+
+The app runs it after automatic setup, and step-by-step setup asks the user to run it.
+"""
 
 import json
 import platform
@@ -21,4 +24,8 @@ info["device"] = device
 x = torch.ones(64, 64, device=device)
 assert float((x @ x)[0, 0]) == 64.0
 
+# Readable lines for people who run this script themselves; the app reads the last line.
+print(f"PyTorch {torch.__version__}")
+print(f"Device: {device} ({info['deviceName']})")
+print("Test calculation (64 x 64 matrix multiply): OK")
 print("LLL_VERIFY " + json.dumps(info), flush=True)

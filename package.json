@@ -1,7 +1,7 @@
 {
   "name": "local-llm-lab",
   "productName": "Local LLM Lab",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "See inside a language model while it runs and trains on your laptop.",
   "private": true,
   "main": "dist-electron/main.js",
@@ -58,7 +58,8 @@
         "to": "backend",
         "filter": [
           "**/*",
-          "!**/__pycache__/**"
+          "!**/__pycache__/**",
+          "!.ruff_cache/**"
         ]
       },
       {
@@ -72,6 +73,10 @@
       {
         "from": "skills",
         "to": "skills"
+      },
+      {
+        "from": "examples",
+        "to": "examples"
       },
       {
         "from": "build/agent.env",

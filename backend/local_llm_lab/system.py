@@ -74,3 +74,41 @@ def system_info() -> dict:
 
 def warm_up() -> None:
     threading.Thread(target=system_info, daemon=True).start()
+
+
+def _version(dist: str) -> str | None:
+    from importlib.metadata import PackageNotFoundError, version
+
+    try:
+        return version(dist)
+    except PackageNotFoundError:
+        return None
+
+
+def stack_info() -> dict:
+    """The layers under the lab, bottom to top: what each one is, which version, and where it lives."""
+    import os
+    import sys
+    import sysconfig
+    from pathlib import Path
+
+    from . import models, trainer
+
+    info = system_info()
+    venv = sys.prefix if sys.prefix != getattr(sys, "base_prefix", sys.prefix) else None
+    return {
+        "hardware": {k: info.get(k) for k in ("os", "cpuName", "cpuThreads", "ramGB", "kind", "deviceName", "memoryGB", "cudaVersion")},
+        "python": {"version": sys.version.split()[0], "executable": sys.executable, "base": getattr(sys, "base_prefix", None)},
+        "environment": {"path": venv},
+        "packages": {name: _version(name) for name in ("torch", "transformers", "peft", "accelerate", "safetensors", "tokenizers", "huggingface-hub", "fastapi", "uvicorn", "psutil", "langgraph", "langchain-openai")},
+        "folders": {
+            "data": str(models.DATA_DIR),
+            "models": str(models.MODELS_DIR),
+            "datasets": str(trainer.DATASETS_DIR),
+            "runs": str(models.DATA_DIR / "runs"),
+            "hfHome": os.environ.get("HF_HOME"),
+            "engine": str(Path(__file__).resolve().parent),
+            "packages": sysconfig.get_paths()["purelib"],
+        },
+        "loaded": models.LOADED.id if models.LOADED else None,
+    }

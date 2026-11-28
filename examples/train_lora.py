@@ -3,12 +3,14 @@
     python examples/train_lora.py
     python examples/train_lora.py --dataset wenyan --model Qwen/Qwen2.5-0.5B-Instruct --steps 150
 
-Datasets are the app's presets in datasets/presets/<name>/ (yoda, wenyan, bullets, bullets-zh).
+Datasets are the app's presets in datasets/presets/<name>/ (yoda, wenyan, bullets, bullets-zh);
+--datasets points somewhere else, such as the copy that ships with the app.
 This is a minimal version of what the app runs in the Train view, without the UI.
 """
 import argparse
 import json
 import math
+import os
 import random
 import time
 from pathlib import Path
@@ -24,9 +26,13 @@ p.add_argument("--steps", type=int, default=100)
 p.add_argument("--batch-size", type=int, default=8)
 p.add_argument("--lr", type=float, default=2e-4)
 p.add_argument("--rank", type=int, default=8)
+# The app sets LLL_DATASETS_DIR in its console; from a clone of the repo, the presets sit next to this folder.
+default_datasets = os.environ.get("LLL_DATASETS_DIR") or str(Path(__file__).resolve().parents[1] / "datasets" / "presets")
+p.add_argument("--datasets", default=default_datasets, help="folder that holds the preset datasets")
+p.add_argument("--out", default=None, help="where to save the adapter (default: runs/manual-<dataset>)")
 args = p.parse_args()
 
-root = Path(__file__).resolve().parents[1] / "datasets" / "presets" / args.dataset
+root = Path(args.datasets) / args.dataset
 read = lambda name: [json.loads(l) for l in (root / name).read_text(encoding="utf-8").splitlines() if l.strip()]
 train, test = read("train.jsonl"), read("test.jsonl")[:40]
 
@@ -107,7 +113,7 @@ for step in range(1, args.steps + 1):
 after = test_loss()
 print(f"Test loss after training:  {after:.3f} (perplexity {math.exp(after):.1f})")
 
-out_dir = Path("runs") / f"manual-{args.dataset}"
+out_dir = Path(args.out) if args.out else Path("runs") / f"manual-{args.dataset}"
 model.save_pretrained(out_dir)  # only the LoRA weights: a few MB
 print(f"Adapter saved to {out_dir}\n")
 print(f"Prompt:    {sample}\nBefore:    {before_answer}\nAfter:     {answer(sample)}\nReference: {test[0]['response']}")

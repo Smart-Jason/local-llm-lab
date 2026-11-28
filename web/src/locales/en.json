@@ -104,7 +104,103 @@
     "learnedState": "Learned",
     "doneEyebrow": "Step 0 complete",
     "doneTitle": "Your machine is ready",
-    "doneBody": "You learned {{n}} concepts. Next, choose a model and run it for the first time."
+    "doneBody": "You learned {{n}} concepts. Next, choose a model and run it for the first time.",
+    "mode": {
+      "title": "How do you want to set up?",
+      "manual": "Step by step",
+      "manualBody": "Type each command yourself and see what every piece does. The app checks each step before you move on.",
+      "auto": "Automatic",
+      "autoBody": "The app runs every step for you. Good when you just want to get started.",
+      "recommended": "Recommended",
+      "startManual": "Start step by step"
+    },
+    "manual": {
+      "eyebrow": "Step 0 · Set up by hand",
+      "title": "Build your AI workspace",
+      "subtitle": "Six commands, one at a time. Each one installs a piece, and the app checks that it worked before the next step opens.",
+      "stepOf": "Step {{n}} of {{total}}",
+      "command": "Command for this computer",
+      "runsIn": "Commands run in <0>{{path}}</0>",
+      "hint": "Type the command above or paste it here, then press Enter. You can also run it in your own terminal from this folder and then select Check.",
+      "placeholder": "Type a command",
+      "run": "Run",
+      "stop": "Stop",
+      "check": "Check",
+      "checking": "Checking this computer…",
+      "next": "Next step",
+      "finish": "Finish setup",
+      "exitOk": "Finished in {{s}} s",
+      "exitFail": "Stopped with exit code {{code}}",
+      "auto": "Use automatic setup instead",
+      "already": "Already done on this computer.",
+      "blocked": "This command was not run.",
+      "doneBody": "You installed all {{n}} pieces yourself. From now on, the lab runs on the environment you just built.",
+      "uv": {
+        "title": "uv",
+        "what": "The tool that installs Python and its packages.",
+        "detail": "uv downloads Python, creates environments and installs packages, much faster than pip. Its installer puts it in your user folder and adds it to PATH, so no administrator rights are needed."
+      },
+      "explain": {
+        "uv_powershell": "Downloads the official uv installer from astral.sh and runs it. ByPass only applies to this one PowerShell process; your system settings stay the same.",
+        "uv_sh": "Downloads the official uv installer from astral.sh and runs it with sh.",
+        "python": "Asks uv to download Python 3.12 and keep it in uv's own folder. Any Python already on your computer is left alone.",
+        "venv": "Creates an isolated environment in the .venv folder that uses Python 3.12. Whatever you install into it stays inside it.",
+        "torch": "--python .venv installs into the environment you just made. When the command ends with --index-url, that address picks the PyTorch build made for your hardware.",
+        "libs": "Installs every library listed in requirements.txt into .venv: transformers loads models, peft adds LoRA, fastapi runs the lab's engine, and a few more. The app put this file in the folder for you.",
+        "verify": "Runs a short script with the environment's own Python. It loads PyTorch, finds your GPU or CPU and does one calculation on it."
+      }
+    },
+    "guard": {
+      "empty": "Type a command first.",
+      "busy": "Another command is still running.",
+      "admin": "Setup never needs administrator rights, so sudo and similar commands are blocked.",
+      "operators": "Pipes, redirection and chained commands (; & | >) are blocked here. Run one command at a time.",
+      "untrustedSource": "Only the official uv installer, PyPI and the PyTorch download site are allowed as sources. Blocked: {{detail}}",
+      "uvMissing": "uv isn't installed yet, or the app can't find it. Finish step 1 first.",
+      "outsideFolder": "This would write outside the setup folder ({{detail}}). Keep everything inside the folder shown below.",
+      "unknownFile": "Only the requirements.txt in the setup folder can be used here.",
+      "unknownOption": "The option {{detail}} isn't needed for setup.",
+      "unknownPackage": "{{detail}} isn't part of the lab's setup, so it won't be installed.",
+      "systemPython": "Use the environment's Python (.venv\\Scripts\\python on Windows, .venv/bin/python elsewhere), not the one on your system.",
+      "pythonArgs": "During setup, the environment's Python only runs verify_torch.py or --version.",
+      "noVenv": "The environment doesn't exist yet. Finish the environment step first.",
+      "notAllowed": "Setup only runs uv and the environment's Python, so {{detail}} isn't allowed here.",
+      "hfOnlyDownload": "Here hf is only used to download models (hf download …).",
+      "notPreset": "{{detail}} isn't one of the lab's three models.",
+      "needsRevision": "Add --revision with the commit shown above, so you get exactly the files everyone else gets.",
+      "wrongRevision": "The lab uses one fixed commit for each model. Use the --revision shown above instead of {{detail}}.",
+      "needsLocalDir": "Add --local-dir with the folder shown above, so the files land where the lab looks for them.",
+      "outsideModels": "Only folders inside models can be used here ({{detail}}).",
+      "hashOnly": "Here this tool may only compute a file's SHA-256, exactly as shown above.",
+      "notExample": "Python here runs the two example scripts: examples/generate.py and examples/train_lora.py.",
+      "needsModel": "Add --model with the model folder shown above.",
+      "modelMissing": "{{detail}} isn't downloaded yet. Download it in the Run view first.",
+      "badValue": "{{detail}} is outside what the lab allows.",
+      "labNotAllowed": "This console runs hf download, the example scripts and the system's hash tool, so {{detail}} isn't allowed here.",
+      "engineBusy": "The app is using the model right now (training, generating or loading). Wait for it to finish or stop it, then run the script."
+    },
+    "check": {
+      "uvOk": "uv {{version}} is installed at {{path}}.",
+      "uvMissing": "uv isn't installed yet. Run the command above.",
+      "uvBroken": "uv was found but didn't start. Run the installer again.",
+      "pythonOk": "Python {{version}} is installed at {{path}}.",
+      "pythonMissing": "Python {{version}} isn't installed yet.",
+      "venvOk": "The environment is ready and uses Python {{version}}.",
+      "venvMissing": "There is no environment in .venv yet.",
+      "venvBroken": "The environment exists but its Python doesn't start. Add --clear to the command to rebuild it.",
+      "venvWrongPython": "The environment uses Python {{version}}, but the lab needs {{want}}. Add --clear to the command to rebuild it.",
+      "torchOk": "PyTorch {{version}} works on {{device}}.",
+      "torchOkCpu": "PyTorch {{version}} works on the CPU.",
+      "torchMissing": "PyTorch isn't installed in the environment yet.",
+      "torchBroken": "PyTorch is installed but failed to load. Run the command again.",
+      "torchCpuBuild": "This is the CPU-only build of PyTorch, so your GPU won't be used. Run the command above again with --reinstall at the end.",
+      "gpuUnused": "PyTorch can't reach your GPU, so models will run on the CPU. Updating the graphics driver usually fixes this.",
+      "libsOk": "All libraries load: transformers {{transformers}}, peft {{peft}}.",
+      "libsMissing": "Still missing: {{names}}.",
+      "libsBroken": "The libraries couldn't be checked. Run the command again.",
+      "unknown": "This step can't be checked.",
+      "finishFailed": "Something changed since the last check. Run the steps above again, then finish."
+    }
   },
   "starting": {
     "title": "Starting the engine",
@@ -163,7 +259,8 @@
     "loaded": "loaded",
     "noModel": "No model loaded",
     "assistant": "Assistant",
-    "guide": "Guide"
+    "guide": "Guide",
+    "architecture": "Architecture"
   },
   "reason": {
     "best": {
@@ -206,7 +303,13 @@
         "generation": "Default sampling settings",
         "tokenizer": "Tokenizer: text ↔ token IDs",
         "notes": "Training notes from the authors"
-      }
+      },
+      "manualIntro": "Download the files yourself with hf, Hugging Face's command-line tool. It was installed with the libraries in Step 0.",
+      "manualExplain": "--revision pins the exact commit, so everyone gets identical files. Each --include keeps one kind of file (settings, weights, tokenizer) and skips other formats in the repository. --local-dir puts the files where the lab looks for them.",
+      "check": "Check the files",
+      "checking": "Comparing your folder with the file list Hugging Face publishes…",
+      "missing": "{{n}} files are missing or incomplete: {{names}}. Run the command again; files already downloaded are skipped.",
+      "registerError": "Couldn't compare the files with Hugging Face: {{msg}}"
     },
     "verify": {
       "title": "Verify the files",
@@ -215,7 +318,15 @@
       "ok": "All {{n}} files match.",
       "bad": "Some files do not match. Download the model again before using it.",
       "algo": "Method",
-      "match": "Match"
+      "match": "Match",
+      "yourself": {
+        "title": "Hash a file yourself",
+        "intro": "Compute the SHA-256 of {{file}} with your operating system's own tool and compare it with the value Hugging Face published. Change a single byte and the hash comes out completely different.",
+        "expected": "Published hash:",
+        "match": "Same hash. This file is exactly the one Hugging Face published.",
+        "mismatch": "The hashes differ, so this is not the published file. Download it again.",
+        "noHash": "No hash was found in the output."
+      }
     },
     "load": {
       "title": "Load into memory",
@@ -244,7 +355,8 @@
       "bench": "Measure speed",
       "benchRunning": "Measuring…",
       "benchResult": "{{tps}} tokens/s on this machine. The Models page now shows this measurement.",
-      "continue": "Try it"
+      "continue": "Try it",
+      "codeIntro": "Loading is four calls. These are the ones the engine runs for this model."
     },
     "lab": {
       "title": "Inference lab",
@@ -271,7 +383,13 @@
         "speed": "Speed",
         "kv": "Attention cache"
       },
-      "clickHint": "Click a token"
+      "clickHint": "Click a token",
+      "codeIntro": "Each press of Generate runs this loop: one forward pass per new token, then a pick from the probabilities.",
+      "yourself": {
+        "title": "Run it outside the app",
+        "intro": "The same loop as a standalone script, examples/generate.py, which prints the top candidates for every token. A script is a separate program, so it loads its own copy of the model from the same folder. If the two copies won't both fit in memory, the app unloads its copy first and tells you.",
+        "explain": "--model is the folder you downloaded; --prompt and --temperature are the values set above."
+      }
     },
     "explain": {
       "title": "What just happened",
@@ -370,7 +488,8 @@
       "batch": "Batch size",
       "batchHint": "Examples per step. Larger is steadier but uses more memory.",
       "summary": "About {{min}} min on this machine · trains about {{pct}} of the parameters · the original model file is not modified.",
-      "start": "Start training"
+      "start": "Start training",
+      "codeIntro": "Start runs this: LoRA is added to the attention layers, then the model learns from batches of examples."
     },
     "live": {
       "progress": "Step {{step}} of {{total}}",
@@ -452,7 +571,12 @@
         "detail": "The original model file is unchanged, so the adapter can be switched off to compare."
       }
     },
-    "soon": "Train"
+    "soon": "Train",
+    "yourself": {
+      "title": "Train from a script",
+      "intro": "The same training as a standalone script, examples/train_lora.py. It prints the loss, the test loss before and after, and an answer from each, then saves the adapter in runs. A script is a separate program, so it loads its own copy of the model. If the two copies won't both fit in memory, the app unloads its copy first and tells you.",
+      "explain": "--model is the folder you downloaded; the other values are the ones set above."
+    }
   },
   "agent": {
     "tutor": "Ask the tutor",
@@ -667,5 +791,177 @@
     "contents": "Contents",
     "copy": "Copy",
     "copied": "Copied"
+  },
+  "handsOn": {
+    "title": "Do it yourself",
+    "sub": "the same step, typed in a console",
+    "codeTitle": "The code behind this",
+    "codeSub": "what the engine runs, with your values",
+    "hint": "Type or paste the command above, then press Enter. This console runs in the lab's folder with its environment active, so python and hf are the ones you installed.",
+    "byHand": "By hand",
+    "forMe": "Do it for me",
+    "memory": {
+      "vram": "GPU memory",
+      "ram": "memory",
+      "kept": "The script will load its own copy of {{model}}: about {{need}} of {{where}}, and {{free}} is free. Both fit, so the app keeps its copy loaded.",
+      "freed": "The script will load its own copy of {{model}}: about {{need}} of {{where}}, but the app's copy left too little free. The app unloaded its copy ({{freed}}), so {{free}} is now free."
+    },
+    "released": {
+      "body": "The app unloaded this model to make room for the script in the console. When the script has finished, load it again to keep going here.",
+      "reload": "Load again"
+    }
+  },
+  "arch": {
+    "title": "Architecture",
+    "refresh": "Refresh",
+    "intro": "Everything the lab runs on, from your hardware up to this window. Select a part to see what it does and where it lives on your computer, or follow one request through the layers.",
+    "offline": "The engine isn't answering, so versions and folders are missing.",
+    "follow": "Follow",
+    "followTitle": "Step by step",
+    "where": "On this computer",
+    "cloud": "cloud service",
+    "loaded": "{{id}} loaded",
+    "adapterSize": "a few MB per run",
+    "uvSub": "installer tool",
+    "built": "What you just built",
+    "builtBody": "Each layer runs on the one below it, and the lab's engine runs on top of all of them. The Architecture page in the lab shows the full picture.",
+    "layer": {
+      "interface": "Interface",
+      "engine": "Engine",
+      "data": "Data",
+      "libraries": "Libraries",
+      "compute": "Compute",
+      "environment": "Environment",
+      "runtime": "Runtime",
+      "hardware": "Hardware"
+    },
+    "node": {
+      "app": {
+        "title": "Desktop app",
+        "what": "The window you are using. Electron hosts it and React draws it. There is no AI inside: it asks the engine to do the work.",
+        "how": "It talks to the engine over HTTP on 127.0.0.1 and receives live telemetry every second over a WebSocket."
+      },
+      "agents": {
+        "title": "Tutor and Assistant",
+        "what": "Two LangGraph agents. The tutor explains what is on screen; the assistant can operate the lab through a fixed set of 16 tools.",
+        "how": "They need a DeepSeek API key. Tools that download, train or delete pause for your approval."
+      },
+      "deepseek": {
+        "title": "DeepSeek API",
+        "what": "The large language model the agents think with. It runs in DeepSeek's cloud, not on your computer.",
+        "how": "Only the agents use it. Prompts you send to the local model never leave your computer."
+      },
+      "engine": {
+        "title": "Local engine",
+        "what": "A Python program (FastAPI) the app starts in the background. It downloads, verifies and loads models, generates text, trains, and measures the hardware.",
+        "how": "It listens only on 127.0.0.1, so nothing on the network can reach it. It runs on the environment you built in Step 0."
+      },
+      "models": {
+        "title": "Model files",
+        "what": "A model is a folder of plain files: model.safetensors holds the weights, config.json the shape of the network, tokenizer.json the vocabulary.",
+        "how": "Downloaded from Hugging Face at a fixed commit, and checked against the published SHA-256 hashes before loading."
+      },
+      "datasets": {
+        "title": "Datasets",
+        "what": "Prompt and answer pairs in JSONL, split into a train set the model learns from and a test set it never sees during training.",
+        "how": "They ship with the app. Browse them on the Datasets page."
+      },
+      "adapters": {
+        "title": "LoRA adapters",
+        "what": "What training produces: small extra matrices that change the model's behavior without touching its original weights.",
+        "how": "Saved for each run in the runs folder. The base model stays the same, so the adapter can be switched off and on."
+      },
+      "hub": {
+        "title": "Hugging Face Hub",
+        "what": "The public site that hosts model files, with every version kept as a git commit.",
+        "how": "The lab only downloads its three preset repositories, each pinned to one commit."
+      },
+      "transformers": {
+        "title": "transformers",
+        "what": "Hugging Face's library that knows each model architecture. It reads config.json, builds the network, loads the weights and runs the tokenizer.",
+        "how": "The engine uses it to load models and to turn text into tokens and back."
+      },
+      "peft": {
+        "title": "peft",
+        "what": "Parameter-efficient fine-tuning. It adds LoRA matrices to an existing model and trains only those, which is why training fits on a laptop.",
+        "how": "Used in the Train view."
+      },
+      "torch": {
+        "title": "PyTorch",
+        "what": "The math underneath: tensors, matrix multiplication and gradients, running on your GPU (CUDA or Metal) or on the CPU.",
+        "how": "Installed in Step 0 in the build that matches your hardware. The end of its version shows which one, for example +cu130."
+      },
+      "venv": {
+        "title": "Environment",
+        "what": "A private folder of Python packages for the lab. Everything the lab needs goes here, so nothing else on your computer changes.",
+        "how": "Created in Step 0 with uv venv. Deleting the folder removes every package."
+      },
+      "python": {
+        "title": "Python runtime",
+        "what": "The interpreter that runs the engine and the libraries.",
+        "how": "Installed by uv in Step 0. The environment points to it."
+      },
+      "uv": {
+        "title": "uv",
+        "what": "The tool that installed Python, created the environment and installed every package.",
+        "how": "You installed it in the first step of Step 0. The lab doesn't need it while it runs."
+      },
+      "hardware": {
+        "title": "Hardware",
+        "what": "Your CPU, memory and GPU. The model's weights must fit in the device's memory, and the device's speed sets how fast tokens appear.",
+        "how": "The engine reads usage with psutil and, on NVIDIA, with NVML. These are the numbers in the live strip."
+      }
+    },
+    "flow": {
+      "generate": {
+        "title": "Generate a reply",
+        "steps": [
+          "You type a prompt and press Generate.",
+          "The app sends it to the engine on your own computer (127.0.0.1), not to the internet.",
+          "The tokenizer in the model's files turns your text into token ids.",
+          "transformers runs the model one forward pass per new token, reusing the KV cache.",
+          "PyTorch turns each pass into matrix math on the device.",
+          "Your GPU or CPU does the math. This is the load you see in the live numbers.",
+          "The engine picks the next token from the probabilities and streams it back with the top candidates.",
+          "The app shows each token as it arrives. Select one to see its candidates."
+        ]
+      },
+      "train": {
+        "title": "Train with LoRA",
+        "steps": [
+          "You pick a dataset and settings and press Start.",
+          "The engine loads the model and prepares batches of examples.",
+          "It reads prompt and answer pairs from train.jsonl and keeps test.jsonl aside for evaluation.",
+          "peft freezes the model and adds LoRA matrices to the attention layers: the only part that learns.",
+          "PyTorch computes the loss and its gradients for each batch.",
+          "The GPU or CPU does most of the work here. Watch the usage and memory rise.",
+          "When training ends, only the LoRA weights are saved, as an adapter of a few MB.",
+          "The app compares answers with the adapter off and on."
+        ]
+      },
+      "download": {
+        "title": "Download a model",
+        "steps": [
+          "You run hf download, or press the download button.",
+          "Hugging Face sends the files of one fixed commit, so everyone gets identical files.",
+          "They land in the models folder as plain files you can open.",
+          "The engine compares them with the published list and hashes every file.",
+          "Only verified files are loaded."
+        ]
+      },
+      "agent": {
+        "title": "Ask an agent",
+        "steps": [
+          "You ask the tutor or the assistant something.",
+          "The agent adds what is on screen and your machine's measurements.",
+          "DeepSeek's model, in the cloud, decides what to say or which tool to use.",
+          "Tools are fixed functions in the app. Anything that changes your computer waits for your approval.",
+          "The tool runs through the local engine, the same way the buttons do.",
+          "The answer and every action appear in the app, and actions are logged."
+        ]
+      }
+    },
+    "throughout": "throughout",
+    "underneath": "The environment and Python have no number because they aren't one stop: the engine is itself a Python process running in .venv, so every step above runs on them. uv isn't used here at all; it only installs things in Step 0."
   }
 }

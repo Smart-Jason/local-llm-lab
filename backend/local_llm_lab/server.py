@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__, generate, jobs, models, trainer
 from .presets import PRESETS
-from .system import system_info, warm_up
+from .system import stack_info, system_info, warm_up
 from .telemetry import snapshot
 
 
@@ -81,6 +81,22 @@ def download(model_id: str) -> dict:
     return jobs.start("download", lambda job: models.download(job, mid)).to_dict()
 
 
+@app.post("/api/models/{model_id}/register")
+def register(model_id: str) -> dict:
+    """After a download done by hand: check the files are all there and record them for verification."""
+    mid = _preset(model_id)
+    try:
+        return models.register(mid)
+    except Exception as e:  # network errors reaching Hugging Face, mostly
+        raise HTTPException(502, f"Could not read the file list from Hugging Face: {e}") from e
+
+
+@app.get("/api/stack")
+def stack() -> dict:
+    """Every layer the lab runs on, with versions and folders: the data behind the Architecture page."""
+    return stack_info()
+
+
 @app.post("/api/models/{model_id}/verify")
 def verify(model_id: str) -> dict:
     mid = _preset(model_id)
@@ -97,6 +113,16 @@ def load(model_id: str) -> dict:
 def unload() -> dict:
     models.unload()
     return {"ok": True}
+
+
+@app.post("/api/models/release")
+def release(body: dict) -> dict:
+    """Called before an example script runs in the lab console: frees the engine's copy of the
+    model if the script's own copy would not fit next to it."""
+    run = trainer.RUN
+    if run and run.status in ("preparing", "running"):
+        return {"action": "busy"}
+    return models.release_for_script("train" if body.get("kind") == "train" else "generate")
 
 
 @app.get("/api/loaded")

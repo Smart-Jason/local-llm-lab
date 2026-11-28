@@ -1,6 +1,6 @@
 // Exposes a small, typed API to the UI as window.lab. The UI gets no direct Node or file access.
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
-import type { InstallEvent, LabBridge } from "../shared/types";
+import type { InstallEvent, LabBridge, RunEvent } from "../shared/types";
 
 const api: LabBridge = {
   kind: "electron",
@@ -22,6 +22,16 @@ const api: LabBridge = {
     const listener = (_e: IpcRendererEvent, ev: InstallEvent) => cb(ev);
     ipcRenderer.on("install:event", listener);
     return () => ipcRenderer.removeListener("install:event", listener);
+  },
+  manualPlan: () => ipcRenderer.invoke("manual:plan"),
+  runCommand: (line, scope) => ipcRenderer.invoke("manual:run", line, scope),
+  stopCommand: () => ipcRenderer.invoke("manual:stop"),
+  checkStep: (step) => ipcRenderer.invoke("manual:check", step),
+  finishManual: () => ipcRenderer.invoke("manual:finish"),
+  onRunEvent: (cb) => {
+    const listener = (_e: IpcRendererEvent, ev: RunEvent) => cb(ev);
+    ipcRenderer.on("manual:event", listener);
+    return () => ipcRenderer.removeListener("manual:event", listener);
   },
   startBackend: () => ipcRenderer.invoke("backend:start"),
   backendState: () => ipcRenderer.invoke("backend:state"),

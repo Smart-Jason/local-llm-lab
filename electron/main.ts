@@ -1,9 +1,10 @@
 import { app, BrowserWindow, dialog, ipcMain, nativeTheme, shell } from "electron";
 import path from "node:path";
-import type { HardwareInfo, InstallEvent, Language, ThemePref } from "../shared/types";
+import type { HardwareInfo, InstallEvent, Language, ManualStepId, RunEvent, ThemePref } from "../shared/types";
 import { backendState, startBackend, stopBackend } from "./backend";
 import { probeHardware } from "./hardware";
 import { Installer, makePlan } from "./installer";
+import { ManualSetup, manualPlan, prepareFolder } from "./manual";
 import { checkPath } from "./pathcheck";
 import fs from "node:fs";
 import { backendDir, defaultInstallDir, isDev, resourcesRoot, uvBinary } from "./paths";
@@ -12,6 +13,7 @@ import { loadSettings, saveApiKey, saveSettings } from "./settings";
 let win: BrowserWindow | null = null;
 let hardware: HardwareInfo | null = null;
 let installer: Installer | null = null;
+let manual: ManualSetup | null = null;
 
 async function getHardware() {
   hardware ??= await probeHardware();
@@ -66,6 +68,7 @@ function createWindow() {
         backend: path.join(backendDir(), "local_llm_lab", "server.py"),
         datasets: path.join(root, "datasets", "presets", "yoda", "meta.json"),
         skills: path.join(root, "skills", "local-llm-lab", "SKILL.md"),
+        examples: path.join(root, "examples", "generate.py"),
       };
       const missing = Object.entries(files).filter(([, f]) => !fs.existsSync(f)).map(([k]) => k);
       console.log(`SMOKE_TEST bridge=${ok} title=${win!.getTitle()} packaged=${!isDev} missing=${missing.join(",") || "none"}`);
@@ -97,6 +100,10 @@ function createWindow() {
 
 function send(e: InstallEvent) {
   win?.webContents.send("install:event", e);
+}
+
+function sendRun(e: RunEvent) {
+  win?.webContents.send("manual:event", e);
 }
 
 function registerIpc() {
@@ -137,6 +144,22 @@ function registerIpc() {
     if (ok) saveSettings({ runtimeReady: true });
   });
   ipcMain.handle("install:cancel", () => installer?.cancel());
+  manual = new ManualSetup(sendRun, installDir, getHardware);
+  ipcMain.handle("manual:plan", async () => {
+    prepareFolder(installDir());
+    return manualPlan(installDir(), await getHardware());
+  });
+  ipcMain.handle("manual:run", (_e, line: string, scope?: string) => manual!.run(String(line ?? ""), scope === "lab" ? "lab" : "setup"));
+  ipcMain.handle("manual:stop", () => manual?.stop());
+  ipcMain.handle("manual:check", (_e, step: ManualStepId) =>
+    ["uv", "python", "venv", "torch", "libs", "verify"].includes(step) ? manual!.check(step) : { ok: false, messageKey: "unknown" },
+  );
+  ipcMain.handle("manual:finish", async () => {
+    // Only mark the runtime ready if the environment really works.
+    const ok = await manual!.ready();
+    if (ok) saveSettings({ runtimeReady: true });
+    return ok;
+  });
   ipcMain.handle("backend:start", () => startBackend(installDir()));
   ipcMain.handle("backend:state", () => backendState());
 }
@@ -144,6 +167,9 @@ function registerIpc() {
 // Our own identity on Windows, so the taskbar groups and labels the window as Local LLM Lab
 // (with our icon) instead of as the generic electron.exe.
 if (process.platform === "win32") app.setAppUserModelId("edu.cmu.local-llm-lab");
+
+// Development only: keep a test run's settings apart from your own, e.g. LLL_USER_DATA=./.lab-test
+if (isDev && process.env.LLL_USER_DATA) app.setPath("userData", path.resolve(process.env.LLL_USER_DATA));
 
 app.whenReady().then(() => {
   nativeTheme.themeSource = loadSettings().theme ?? "system";
@@ -156,6 +182,7 @@ app.whenReady().then(() => {
 
 app.on("window-all-closed", () => {
   installer?.cancel();
+  manual?.stop();
   stopBackend();
   if (process.platform !== "darwin") app.quit();
 });

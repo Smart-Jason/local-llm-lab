@@ -25,6 +25,11 @@ import { ExplainPanel, type ExplainCard } from "@/components/ExplainPanel";
 import { LossChart } from "@/components/LossChart";
 import { MetricsStrip } from "@/components/metrics";
 import { useLearning } from "@/lib/learning";
+import { trainCommand } from "@shared/commands";
+import { commandPlatform } from "@/lib/handsOn";
+import { trainCode } from "@/lib/codeSnippets";
+import { CodePanel, HandsOn, ReleasedNotice } from "@/components/HandsOn";
+import { useEngineReleased } from "@/lib/engineRelease";
 import { Badge, Button, Notice, ProgressBar, Section, Segmented, Spinner } from "@/components/ui";
 
 type StepId = "model" | "dataset" | "train" | "compare";
@@ -49,6 +54,12 @@ export default function TrainView({ backendUrl, modelId, telemetry, onExit, onLo
     if (run && run.steps.length >= 10) learn("loss");
     if (run?.status === "done") learn("evaluation");
   }, [run, learn]);
+
+  // A script in the console needed the memory, so the engine unloaded the model.
+  const [released, clearReleased] = useEngineReleased(() => {
+    void refresh();
+    onLoaded();
+  });
 
   const refresh = () =>
     listModels(backendUrl).then((all) => {
@@ -160,6 +171,7 @@ export default function TrainView({ backendUrl, modelId, telemetry, onExit, onLo
                 deviceName={deviceName}
                 onReady={async () => {
                   await refresh();
+                  clearReleased();
                   onLoaded();
                   setStep("dataset");
                 }}
@@ -168,9 +180,12 @@ export default function TrainView({ backendUrl, modelId, telemetry, onExit, onLo
             {step === "dataset" && <DatasetStep datasets={datasets} selected={datasetId} onSelect={setDatasetId} englishOnly={model.languages === "en"} onNext={() => { learn("dataset"); setStep("train"); }} />}
             {step === "train" && dataset && (
               <TrainStep
+                modelId={modelId}
                 url={backendUrl}
                 dataset={dataset}
                 run={run}
+                released={released}
+                onReload={() => setStep("model")}
                 estimate={(steps, batch) => (system ? Math.max(1, Math.round((steps * batch * 55 * trainSecondsPerToken(model, { kind: system.kind, memoryGB: system.memoryGB, cpuThreads: system.cpuThreads }) * 1.2) / 60)) : null)}
                 onStart={setRun}
                 onCompare={() => setStep("compare")}
@@ -327,7 +342,7 @@ function DatasetStep({ datasets, selected, onSelect, englishOnly, onNext }: { da
 
 /* ------------------------------------------------------------------- train */
 
-function TrainStep({ url, dataset, run, estimate, onStart, onCompare }: { url: string; dataset: DatasetInfo; run: TrainRun | null; estimate: (steps: number, batch: number) => number | null; onStart: (r: TrainRun) => void; onCompare: () => void }) {
+function TrainStep({ modelId, url, dataset, run, released, onReload, estimate, onStart, onCompare }: { modelId: ModelId; url: string; dataset: DatasetInfo; run: TrainRun | null; released: boolean; onReload: () => void; estimate: (steps: number, batch: number) => number | null; onStart: (r: TrainRun) => void; onCompare: () => void }) {
   const { t } = useTranslation();
   const [steps, setSteps] = useState(100);
   const [lr, setLr] = useState(2e-4);
@@ -367,10 +382,20 @@ function TrainStep({ url, dataset, run, estimate, onStart, onCompare }: { url: s
           <div className="border-t border-line bg-subtle/50 px-3 py-2 text-xs text-ink-2">{t("train.config.summary", { min: minutes ?? "?", pct: rank === 4 ? "0.1%" : rank === 8 ? "0.2–0.7%" : "0.4–1.4%" })}</div>
         </Section>
         {error && <div className="mt-3 max-w-2xl"><Notice tone="bad" icon={<XCircle size={14} />}>{t("train.live.error", { msg: error })}</Notice></div>}
+        {released && <div className="mt-3 max-w-2xl"><ReleasedNotice onReload={onReload} /></div>}
         <div className="mt-4">
-          <Button variant="primary" size="lg" onClick={start}>
+          <Button variant="primary" size="lg" onClick={start} disabled={released}>
             <Play size={13} aria-hidden /> {t("train.config.start")}
           </Button>
+        </div>
+        <div className="mt-6 flex max-w-2xl flex-col gap-3">
+          <CodePanel intro={t("train.config.codeIntro")} code={trainCode({ dataset: dataset.id, steps, lr, rank, batch })} />
+          <HandsOn
+            title={t("train.yourself.title")}
+            intro={t("train.yourself.intro")}
+            command={trainCommand(modelId, dataset.id, commandPlatform(), { steps, lr, rank, batch })}
+            explain={t("train.yourself.explain")}
+          />
         </div>
       </div>
     );

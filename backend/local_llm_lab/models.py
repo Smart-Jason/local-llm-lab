@@ -128,6 +128,36 @@ def download(job: Job, model_id: str) -> dict:
     return {"files": files, "totalBytes": total, "seconds": round(seconds, 1), "path": str(d)}
 
 
+def register(model_id: str) -> dict:
+    """Adopt files the user downloaded themselves (for example with `hf download ... --local-dir`).
+
+    Checks that every file published at the pinned commit is on disk with the right size, then writes
+    the same manifest an in-app download writes, so the Verify step can hash them. Nothing is trusted
+    yet: verification still compares every file with the published hashes.
+    """
+    p = PRESETS[model_id]
+    d = model_dir(model_id)
+    files = _remote_files(model_id)
+    missing, wrong_size = [], []
+    for f in files:
+        path = d / f["name"]
+        if not path.is_file():
+            missing.append(f["name"])
+        elif path.stat().st_size != f["size"]:
+            wrong_size.append(f["name"])
+    complete = not missing and not wrong_size
+    if complete:
+        (d / MANIFEST).write_text(json.dumps({"repo": p.repo, "revision": p.revision, "files": files, "verified": False}, indent=2), encoding="utf-8")
+    return {
+        "complete": complete,
+        "missing": missing,
+        "wrongSize": wrong_size,
+        "files": files,
+        "totalBytes": sum(f["size"] for f in files),
+        "path": str(d),
+    }
+
+
 def verify(job: Job, model_id: str) -> dict:
     """Recompute every file's hash and compare with what Hugging Face published for this commit."""
     m = _manifest(model_id)
@@ -181,6 +211,53 @@ def unload() -> None:
 
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+
+
+def _free_bytes(device: str) -> int:
+    """Memory a new process could still use on this device right now."""
+    if device == "cuda":
+        import torch
+
+        return int(torch.cuda.mem_get_info()[0])
+    # CPU, and Apple Silicon (whose GPU shares the system memory).
+    return int(psutil.virtual_memory().available)
+
+
+def script_need_bytes(params: int, device: str, kind: str) -> int:
+    """Rough memory an example script needs: its own copy of the weights plus working room.
+    examples/generate.py loads float16 on a GPU (float32 on CPU); examples/train_lora.py loads
+    float32 and also keeps activations for the backward pass."""
+    if kind == "train":
+        return int(params * 4 * 1.5 + 1.0 * GB)
+    per_param = 4 if device == "cpu" else 2
+    return int(params * per_param * 1.2 + 0.5 * GB)
+
+
+def release_for_script(kind: str) -> dict:
+    """Before an example script loads its own copy of the model, make room for it.
+
+    The script is a separate process, so it can't use the copy this engine holds. If both would
+    not fit, the engine's copy is unloaded. Refuses (busy) while the engine is using the model."""
+    global LOADED
+    if LOADED is None:
+        return {"action": "none"}
+    if not model_lock.acquire(timeout=1.0):
+        return {"action": "busy"}
+    try:
+        if LOADED is None:
+            return {"action": "none"}
+        loaded = LOADED
+        params = int(loaded.info.get("params") or 0)
+        need = script_need_bytes(params, loaded.device, kind)
+        free = _free_bytes(loaded.device)
+        out = {"model": loaded.id, "device": loaded.device, "needBytes": need, "freeBytes": free}
+        if free >= need:
+            return {"action": "kept", **out}
+        freed = int(loaded.info.get("weightBytes") or 0)
+        unload()
+        return {"action": "freed", **out, "freedBytes": freed, "freeBytes": _free_bytes(loaded.device)}
+    finally:
+        model_lock.release()
 
 
 def load(job: Job, model_id: str) -> dict:

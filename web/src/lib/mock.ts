@@ -1,7 +1,9 @@
 // A fake bridge so the UI runs in a normal browser: for UI development and the hosted demo.
 // Add ?hw=cpu, ?hw=cpu-small, ?hw=mac or ?hw=intel-mac to the URL to try other machines.
 // Add ?backend=http://127.0.0.1:8766 to drive a real Python backend from the browser (development).
-import type { HardwareInfo, InstallEvent, InstallPlan, InstallStageId, LabBridge, Settings } from "@shared/types";
+import type { GuardResult, HardwareInfo, InstallEvent, InstallPlan, InstallStageId, LabBridge, ManualPlan, ManualStepId, RunEvent, Settings, StepCheck } from "@shared/types";
+import { MODELS } from "@shared/presets";
+import { mockState } from "./mockShared";
 
 const params = new URLSearchParams(location.search);
 const hwKind = params.get("hw") ?? "nvidia";
@@ -95,6 +97,78 @@ async function simulateInstall() {
   emit({ type: "done" });
 }
 
+/* Step-by-step setup in the browser: commands "run" with canned output, and each step's check
+   passes once the expected command (or anything starting with the same words) has been run. */
+const runListeners = new Set<(e: RunEvent) => void>();
+const runEmit = (e: RunEvent) => runListeners.forEach((l) => l(e));
+const doneSteps = new Set<ManualStepId>();
+
+function manualPlanMock(): ManualPlan {
+  const p = plan();
+  const win = hardware.os === "windows";
+  const torch = p.stages.find((s) => s.id === "torch")!;
+  const torchCmd = `uv pip install --python .venv torch==2.14.1${p.torchBuild === "pypi" ? "" : ` --index-url https://download.pytorch.org/whl/${p.torchBuild}`}`;
+  return {
+    cwd: `${load().installDir ?? defaultDir}${win ? "\\" : "/"}runtime`,
+    shell: win ? "powershell" : "sh",
+    torchBuild: p.torchBuild,
+    steps: [
+      { id: "uv", command: win ? 'powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/0.13.8/install.ps1 | iex"' : "curl -LsSf https://astral.sh/uv/0.13.8/install.sh | sh", downloadBytes: 0.02e9 },
+      { id: "python", command: "uv python install 3.12", downloadBytes: 0.03e9 },
+      { id: "venv", command: "uv venv .venv --python 3.12", downloadBytes: 0 },
+      { id: "torch", command: torchCmd, downloadBytes: torch.downloadBytes },
+      { id: "libs", command: "uv pip install --python .venv -r requirements.txt", downloadBytes: 0.15e9 },
+      { id: "verify", command: `${win ? ".venv\\Scripts\\python" : ".venv/bin/python"} verify_torch.py`, downloadBytes: 0 },
+    ],
+  };
+}
+
+const CANNED: Record<ManualStepId, string[]> = {
+  uv: ["Downloading uv 0.13.8 (x86_64-pc-windows-msvc)", "Installing to C:\\Users\\you\\.local\\bin", "  uv.exe", "  uvx.exe", "everything's installed!"],
+  python: ["Installed Python 3.12.11 in 2.31s", " + cpython-3.12.11-windows-x86_64-none"],
+  venv: ["Using CPython 3.12.11", "Creating virtual environment at: .venv", "Activate with: .venv\\Scripts\\activate"],
+  torch: ["Resolved 13 packages in 1.20s", "Downloading torch (1.9GiB)", " Downloaded torch", "Prepared 13 packages in 48.1s", "Installed 13 packages in 6.02s", " + torch==2.14.1+cu130"],
+  libs: ["Resolved 92 packages in 2.04s", "Prepared 79 packages in 9.85s", "Installed 92 packages in 1.71s", " + fastapi==0.162.7", " + peft==0.21.3", " + transformers==5.23.0", " + ..."],
+  verify: ["PyTorch 2.14.1+cu130", "Device: cuda (NVIDIA GeForce RTX 5070 Ti Laptop GPU)", "Test calculation (64 x 64 matrix multiply): OK"],
+};
+let mockRunning = false;
+
+/** The lab console in the preview: canned output for the four kinds of command it accepts. */
+function mockLab(text: string): GuardResult {
+  if (!text) return { ok: false, reasonKey: "empty" };
+  if (mockRunning) return { ok: false, reasonKey: "busy" };
+  if (/[;&|<>`]/.test(text)) return { ok: false, reasonKey: "operators" };
+  let out: string[];
+  const dl = text.match(/^hf download (\S+)/);
+  if (dl) {
+    const m = MODELS.find((x) => x.repo.toLowerCase() === dl[1].toLowerCase());
+    if (!m) return { ok: false, reasonKey: "notPreset", detail: dl[1] };
+    if (!text.includes(`--revision ${m.revision}`)) return { ok: false, reasonKey: text.includes("--revision") ? "wrongRevision" : "needsRevision", detail: "" };
+    if (!text.includes("--local-dir")) return { ok: false, reasonKey: "needsLocalDir" };
+    mockState.handDownloaded.add(m.id);
+    out = ["Fetching 7 files:   0%|          | 0/7", "Fetching 7 files:  57%|█████▋    | 4/7", "Fetching 7 files: 100%|██████████| 7/7", `models\\${m.id}`];
+  } else if (/^(certutil -hashfile|shasum -a 256|sha256sum) /.test(text)) {
+    out = [`SHA256 hash of ${text.split(" ").slice(-2, -1)[0]}:`, mockState.lastWeightsHash || "0".repeat(64), "CertUtil: -hashfile command completed successfully."];
+  } else if (/^python examples[\\/]generate\.py /.test(text)) {
+    out = ["Device: cuda", "Prompt: 31 tokens", "", "A GPU is a processor built to do many small calculations at once …", "", "60 tokens in 1.1 s (54 tokens/s)"];
+  } else if (/^python examples[\\/]train_lora\.py /.test(text)) {
+    out = ["Device: cuda | trainable parameters: 921,600 of 135,436,608 (0.68%)", "Test loss before training: 2.389 (perplexity 10.9)", "step    1/30  loss 2.412  (1 s)", "step   10/30  loss 1.508  (3 s)", "step   20/30  loss 1.104  (5 s)", "step   30/30  loss 0.951  (8 s)", "Test loss after training:  0.934 (perplexity 2.5)", "Adapter saved to runs\\manual-yoda"];
+  } else {
+    return { ok: false, reasonKey: "labNotAllowed", detail: text.split(/\s+/)[0] };
+  }
+  mockRunning = true;
+  void (async () => {
+    const t0 = Date.now();
+    for (const l of out) {
+      await sleep(450);
+      runEmit({ type: "output", line: l, replace: /\|\s*\d+\/\d+$/.test(l) });
+    }
+    mockRunning = false;
+    runEmit({ type: "exit", code: 0, seconds: Math.round((Date.now() - t0) / 100) / 10 });
+  })();
+  return { ok: true };
+}
+
 export const mockBridge: LabBridge = {
   kind: "mock",
   platform: "web",
@@ -129,6 +203,56 @@ export const mockBridge: LabBridge = {
   onInstallEvent: (cb) => {
     listeners.add(cb);
     return () => listeners.delete(cb);
+  },
+  manualPlan: async () => manualPlanMock(),
+  runCommand: async (line, scope) => {
+    const text = line.trim();
+    if (scope === "lab") return mockLab(text);
+    if (!text) return { ok: false, reasonKey: "empty" };
+    if (mockRunning) return { ok: false, reasonKey: "busy" };
+    if (/(^|\s)sudo(\s|$)/.test(text)) return { ok: false, reasonKey: "admin" };
+    const steps = manualPlanMock().steps;
+    const step = steps.find((s) => text.replace(/\s+/g, " ") === s.command) ?? steps.find((s) => text.startsWith(s.command.split(" ").slice(0, 3).join(" ")));
+    if (!step) return { ok: false, reasonKey: "notAllowed", detail: text.split(/\s+/)[0] };
+    if (step.id !== "uv" && !doneSteps.has("uv")) return { ok: false, reasonKey: "uvMissing" };
+    mockRunning = true;
+    void (async () => {
+      const t0 = Date.now();
+      for (const l of CANNED[step.id]) {
+        await sleep(step.id === "torch" ? 700 : 350);
+        runEmit({ type: "output", line: l });
+      }
+      doneSteps.add(step.id);
+      mockRunning = false;
+      runEmit({ type: "exit", code: 0, seconds: Math.round((Date.now() - t0) / 100) / 10 });
+    })();
+    return { ok: true };
+  },
+  stopCommand: async () => {},
+  onRunEvent: (cb) => {
+    runListeners.add(cb);
+    return () => runListeners.delete(cb);
+  },
+  checkStep: async (step) => {
+    await sleep(500);
+    if (!doneSteps.has(step)) {
+      const key: Record<ManualStepId, string> = { uv: "uvMissing", python: "pythonMissing", venv: "venvMissing", torch: "torchMissing", libs: "libsMissing", verify: "torchMissing" };
+      return { ok: false, messageKey: key[step], vars: { version: "3.12", names: "transformers, peft" } };
+    }
+    const torch = { torchVersion: "2.14.1+cu130", device: "cuda" as const, deviceName: hardware.gpu?.name ?? "GPU" };
+    const ok: Record<ManualStepId, StepCheck> = {
+      uv: { ok: true, messageKey: "uvOk", vars: { version: "0.13.8", path: "C:\\Users\\you\\.local\\bin\\uv.exe" } },
+      python: { ok: true, messageKey: "pythonOk", vars: { version: "3.12", path: "C:\\Users\\you\\AppData\\Roaming\\uv\\python\\cpython-3.12.11-windows-x86_64-none\\python.exe" } },
+      venv: { ok: true, messageKey: "venvOk", vars: { version: "3.12.11" } },
+      torch: { ok: true, messageKey: "torchOk", vars: { version: torch.torchVersion, device: torch.deviceName }, torch },
+      libs: { ok: true, messageKey: "libsOk", vars: { transformers: "5.23.0", peft: "0.21.3" } },
+      verify: { ok: true, messageKey: "torchOk", vars: { version: torch.torchVersion, device: torch.deviceName }, torch },
+    };
+    return ok[step];
+  },
+  finishManual: async () => {
+    save({ runtimeReady: true });
+    return true;
   },
   startBackend: async () => {
     await sleep(800);

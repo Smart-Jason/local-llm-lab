@@ -40,8 +40,18 @@ export function backendState(): BackendState {
   return state;
 }
 
-export async function startBackend(installDir: string): Promise<BackendState> {
-  if (state.status === "running" || state.status === "starting") return state;
+let pending: Promise<BackendState> | null = null;
+
+/** Starts the backend once; a second call while it is starting waits for the same result. */
+export function startBackend(installDir: string): Promise<BackendState> {
+  if (state.status === "running") return Promise.resolve(state);
+  pending ??= launch(installDir).finally(() => {
+    pending = null;
+  });
+  return pending;
+}
+
+async function launch(installDir: string): Promise<BackendState> {
   state = { status: "starting" };
   const port = await freePort();
   const url = `http://127.0.0.1:${port}`;

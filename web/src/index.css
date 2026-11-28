@@ -39,6 +39,15 @@
   --m-vram: #a98bf7;
   --m-speed: #f0759e;
   --shadow: 0 8px 28px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.06);
+  /* Code colors, after VS Code's Dark+ theme. */
+  --tk-kw: #569cd6;
+  --tk-ctl: #c586c0;
+  --tk-str: #ce9178;
+  --tk-com: #6a9955;
+  --tk-num: #b5cea8;
+  --tk-fn: #dcdcaa;
+  --tk-type: #4ec9b0;
+  --tk-param: #9cdcfe;
   color-scheme: dark;
 }
 
@@ -71,6 +80,15 @@
   --m-speed: #d1477a;
   --shadow: 0 8px 28px rgb(16 24 40 / 0.14), 0 0 0 1px rgb(16 24 40 / 0.08);
   color-scheme: light;
+  /* Code colors, after VS Code's Light+ theme. */
+  --tk-kw: #0000ff;
+  --tk-ctl: #af00db;
+  --tk-str: #a31515;
+  --tk-com: #008000;
+  --tk-num: #098658;
+  --tk-fn: #795e26;
+  --tk-type: #267f99;
+  --tk-param: #001080;
 }
 
 @theme inline {
@@ -290,3 +308,14 @@ input[type="range"].slider:focus-visible::-webkit-slider-thumb {
     transform: scale(1);
   }
 }
+
+/* Syntax colors for code panels and commands (web/src/lib/highlight.ts). */
+.tk-kw { color: var(--tk-kw); }
+.tk-ctl { color: var(--tk-ctl); }
+.tk-str { color: var(--tk-str); }
+.tk-com { color: var(--tk-com); font-style: italic; }
+.tk-num { color: var(--tk-num); }
+.tk-fn { color: var(--tk-fn); }
+.tk-type { color: var(--tk-type); }
+.tk-param { color: var(--tk-param); }
+.tk-flag { color: var(--tk-kw); }

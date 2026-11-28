@@ -2,11 +2,13 @@
 // and a running explanation ("What just happened") on the right.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Check, CheckCircle2, ChevronDown, ChevronRight, Download, ExternalLink, FolderOpen, Gauge, Play, ShieldCheck, Square, XCircle } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle2, ChevronDown, ChevronRight, Download, ExternalLink, FolderOpen, Gauge, Hand, Play, ShieldCheck, Square, Wand2, XCircle } from "lucide-react";
+import { downloadCommand, generateCommand, hashCommand, modelFolder } from "@shared/commands";
 import { MODELS, type ModelId } from "@shared/presets";
 import {
   generate,
   listModels,
+  registerModel,
   runJob,
   useHistory,
   type DownloadResult,
@@ -21,6 +23,11 @@ import {
   type BenchResult,
 } from "@/lib/api";
 import { bridge } from "@/lib/bridge";
+import { commandPlatform, useHandsOn, useInstallDir } from "@/lib/handsOn";
+import { generateCode, loadCode } from "@/lib/codeSnippets";
+import { useEngineReleased } from "@/lib/engineRelease";
+import { CommandBox, Console, shellPrompt } from "@/components/Console";
+import { CodePanel, HandsOn, ReleasedNotice } from "@/components/HandsOn";
 import { formatBytes, formatGB } from "@/lib/format";
 import { MetricsStrip } from "@/components/metrics";
 import { useLearning } from "@/lib/learning";
@@ -43,6 +50,17 @@ export default function RunView({ backendUrl, modelId, telemetry, onExit, onLoad
   const [gen, setGen] = useState<GenStats | null>(null);
   const [speeds, setSpeeds] = useState<number[]>([]);
   const { learn } = useLearning();
+  // A script in the console needed the memory, so the engine unloaded this model.
+  const [released, clearReleased] = useEngineReleased(() => {
+    setInfo(null);
+    setStatus((s) => (s ? { ...s, loaded: false } : s));
+    setDone((d) => {
+      const n = new Set(d);
+      n.delete("load");
+      return n;
+    });
+    onLoaded();
+  });
 
   useEffect(() => {
     listModels(backendUrl).then(async (all) => {
@@ -115,8 +133,8 @@ export default function RunView({ backendUrl, modelId, telemetry, onExit, onLoad
             {!step && <Spinner />}
             {step === "download" && <DownloadStep url={backendUrl} modelId={modelId} status={status} result={dl} onDone={(r) => { setDl(r); complete("download"); learn("modelFiles"); }} onNext={() => setStep("verify")} />}
             {step === "verify" && <VerifyStep url={backendUrl} modelId={modelId} result={ver} onDone={(r) => { setVer(r); if (r.ok) { complete("verify"); learn("hashes"); } }} onNext={() => setStep("load")} />}
-            {step === "load" && <LoadStep url={backendUrl} modelId={modelId} info={info} telemetry={telemetry} onDone={(r) => { setInfo(r); complete("load"); onLoaded(); learn("precision", "architecture"); }} onNext={() => setStep("lab")} />}
-            {step === "lab" && <InferenceLab url={backendUrl} onStats={(s) => { setGen(s); complete("lab"); learn("speed", "kvCache"); }} onSpeed={(v) => setSpeeds((x) => [...x, v].slice(-120))} />}
+            {step === "load" && <LoadStep url={backendUrl} modelId={modelId} status={status} info={info} telemetry={telemetry} onDone={(r) => { setInfo(r); clearReleased(); complete("load"); onLoaded(); learn("precision", "architecture"); }} onNext={() => setStep("lab")} />}
+            {step === "lab" && <InferenceLab url={backendUrl} modelId={modelId} device={info?.device ?? "cpu"} released={released} onReload={() => setStep("load")} onStats={(s) => { setGen(s); complete("lab"); learn("speed", "kvCache"); }} onSpeed={(v) => setSpeeds((x) => [...x, v].slice(-120))} />}
           </div>
         </div>
         <Explanations done={done} model={model} dl={dl} status={status} info={info} gen={gen} step={step} url={backendUrl} onOpenSettings={onOpenSettings} />
@@ -177,6 +195,25 @@ function DownloadStep({ url, modelId, status, result, onDone, onNext }: { url: s
   };
   const already = status?.downloaded && !result;
   const finished = !!result || already;
+  const [mode, setMode] = useHandsOn();
+  const dir = useInstallDir();
+  const [checking, setChecking] = useState(false);
+  const [reg, setReg] = useState<{ missing: string[]; error?: string } | null>(null);
+  const lastRun = useRef(0);
+
+  // After a download by hand: ask the engine whether every published file is now on disk.
+  const checkFiles = async () => {
+    setChecking(true);
+    setReg(null);
+    try {
+      const r = await registerModel(url, modelId);
+      if (r.complete) onDone({ files: r.files, totalBytes: r.totalBytes, seconds: lastRun.current, path: r.path });
+      else setReg({ missing: [...r.missing, ...r.wrongSize] });
+    } catch (e) {
+      setReg({ missing: [], error: e instanceof Error ? e.message : String(e) });
+    }
+    setChecking(false);
+  };
 
   return (
     <div>
@@ -194,6 +231,46 @@ function DownloadStep({ url, modelId, status, result, onDone, onNext }: { url: s
         </Notice>
       )}
       {!finished && !job && (
+        <div className="mb-3">
+          <Segmented
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: "manual", label: t("handsOn.byHand"), icon: <Hand size={12} /> },
+              { value: "auto", label: t("handsOn.forMe"), icon: <Wand2 size={12} /> },
+            ]}
+          />
+        </div>
+      )}
+      {!finished && !job && mode === "manual" && (
+        <div className="flex max-w-3xl flex-col gap-3">
+          <p className="text-ink-2">{t("run.download.manualIntro")}</p>
+          <CommandBox command={downloadCommand(modelId, commandPlatform())} explain={t("run.download.manualExplain")} />
+          <Console
+            scope="lab"
+            prompt={shellPrompt("LocalLLMLab")}
+            cwd={dir || undefined}
+            hint={t("handsOn.hint")}
+            onExit={(code, seconds) => {
+              lastRun.current = seconds;
+              if (code === 0) void checkFiles();
+            }}
+          />
+          <div className="flex items-center gap-3">
+            <Button onClick={checkFiles} disabled={checking}>
+              {checking ? <Spinner /> : <ShieldCheck size={13} aria-hidden />} {t("run.download.check")}
+            </Button>
+            {checking && <span className="text-xs text-ink-3">{t("run.download.checking")}</span>}
+          </div>
+          {reg?.error && <Notice tone="bad" icon={<XCircle size={14} />}>{t("run.download.registerError", { msg: reg.error })}</Notice>}
+          {reg && !reg.error && (
+            <Notice tone="warn" icon={<XCircle size={14} />}>
+              {t("run.download.missing", { n: reg.missing.length, names: reg.missing.slice(0, 6).join(", ") + (reg.missing.length > 6 ? " …" : "") })}
+            </Notice>
+          )}
+        </div>
+      )}
+      {!finished && !job && mode === "auto" && (
         <Button variant="primary" onClick={start}>
           <Download size={13} aria-hidden /> {t("run.download.button", { size: formatBytes(model.sizeBytes, 2) })}
         </Button>
@@ -302,15 +379,54 @@ function VerifyStep({ url, modelId, result, onDone, onNext }: { url: string; mod
               </Button>
             </div>
           )}
+          <div className="mt-4 max-w-3xl">
+            <HashYourself modelId={modelId} files={result.files} />
+          </div>
         </>
       )}
     </div>
   );
 }
 
+/** Hash the weights file with the operating system's own tool and compare with the published value. */
+function HashYourself({ modelId, files }: { modelId: ModelId; files: VerifyResult["files"] }) {
+  const { t } = useTranslation();
+  const file = [...files].filter((f) => f.algo === "sha256" && f.expected).sort((a, b) => b.size - a.size)[0];
+  const [got, setGot] = useState<string | null>(null);
+  if (!file?.expected) return null;
+  const expected = file.expected.toLowerCase();
+  return (
+    <HandsOn
+      title={t("run.verify.yourself.title")}
+      intro={t("run.verify.yourself.intro", { file: file.name })}
+      command={hashCommand(modelId, file.name, commandPlatform())}
+      explain={
+        <>
+          {t("run.verify.yourself.expected")} <code className="selectable font-mono break-all text-ink-2">{expected}</code>
+        </>
+      }
+      onExit={(_code, _s, out) => {
+        // certutil prints the hash on its own line (older versions with spaces); shasum puts it first.
+        for (const line of out) {
+          const m = line.match(/\b[0-9a-f]{64}\b/i) ?? line.replace(/\s/g, "").match(/^[0-9a-f]{64}$/i);
+          if (m) return setGot(m[0].toLowerCase());
+        }
+        setGot("");
+      }}
+      after={
+        got !== null && (
+          <Notice tone={got === expected ? "ok" : "bad"} icon={got === expected ? <CheckCircle2 size={14} /> : <XCircle size={14} />}>
+            {got === expected ? t("run.verify.yourself.match") : got ? t("run.verify.yourself.mismatch") : t("run.verify.yourself.noHash")}
+          </Notice>
+        )
+      }
+    />
+  );
+}
+
 /* -------------------------------------------------------------------- load */
 
-function LoadStep({ url, modelId, info, telemetry, onDone, onNext }: { url: string; modelId: ModelId; info: LoadInfo | null; telemetry: Telemetry | null; onDone: (r: LoadInfo) => void; onNext: () => void }) {
+function LoadStep({ url, modelId, status, info, telemetry, onDone, onNext }: { url: string; modelId: ModelId; status: ModelStatus | null; info: LoadInfo | null; telemetry: Telemetry | null; onDone: (r: LoadInfo) => void; onNext: () => void }) {
   const { t } = useTranslation();
   const [job, setJob] = useState<Job<LoadInfo> | null>(null);
   const [bench, setBench] = useState<Job<BenchResult> | null>(null);
@@ -371,6 +487,16 @@ function LoadStep({ url, modelId, info, telemetry, onDone, onNext }: { url: stri
           {bench?.state === "done" && bench.result && <span className="text-xs text-ok">{t("run.load.benchResult", { tps: bench.result.tokensPerSec })}</span>}
         </div>
       )}
+      <div className="mt-4 max-w-3xl">
+        <CodePanel
+          intro={t("run.load.codeIntro")}
+          code={loadCode({
+            folder: status?.path ?? modelFolder(modelId, commandPlatform()),
+            device: info?.device ?? (onGpu ? "cuda" : "cpu"),
+            dtype: info?.dtype ?? (onGpu ? "bfloat16" : "float32"),
+          })}
+        />
+      </div>
     </div>
   );
 }
@@ -419,7 +545,7 @@ function visible(s: string) {
   return s.replace(/ /g, "·").replace(/\n/g, "⏎").replace(/\t/g, "⇥") || "∅";
 }
 
-function InferenceLab({ url, onStats, onSpeed }: { url: string; onStats: (s: GenStats) => void; onSpeed: (tps: number) => void }) {
+function InferenceLab({ url, modelId, device, released, onReload, onStats, onSpeed }: { url: string; modelId: ModelId; device: string; released: boolean; onReload: () => void; onStats: (s: GenStats) => void; onSpeed: (tps: number) => void }) {
   const { t } = useTranslation();
   const [prompt, setPrompt] = useState(() => t("run.lab.defaultPrompt"));
   const [temperature, setTemperature] = useState(0.7);
@@ -463,6 +589,7 @@ function InferenceLab({ url, onStats, onSpeed }: { url: string; onStats: (s: Gen
 
   return (
     <div className="flex flex-col gap-3">
+      {released && <ReleasedNotice onReload={onReload} />}
       <div className="rounded-lg border border-line bg-panel">
         <textarea
           value={prompt}
@@ -490,7 +617,7 @@ function InferenceLab({ url, onStats, onSpeed }: { url: string; onStats: (s: Gen
                 <Square size={11} aria-hidden /> {t("run.lab.stop")}
               </Button>
             ) : (
-              <Button variant="primary" onClick={run} disabled={!prompt.trim()}>
+              <Button variant="primary" onClick={run} disabled={!prompt.trim() || released}>
                 <Play size={12} aria-hidden /> {t("run.lab.generate")}
                 <Kbd>Ctrl ↵</Kbd>
               </Button>
@@ -563,6 +690,14 @@ function InferenceLab({ url, onStats, onSpeed }: { url: string; onStats: (s: Gen
           )}
         </div>
       )}
+
+      <CodePanel intro={t("run.lab.codeIntro")} code={generateCode({ prompt, temperature, maxTokens, device })} />
+      <HandsOn
+        title={t("run.lab.yourself.title")}
+        intro={t("run.lab.yourself.intro")}
+        command={generateCommand(modelId, prompt, commandPlatform(), temperature, Math.min(maxTokens, 128))}
+        explain={t("run.lab.yourself.explain")}
+      />
     </div>
   );
 }

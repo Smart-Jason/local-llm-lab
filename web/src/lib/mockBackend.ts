@@ -1,7 +1,8 @@
 // Simulated backend for the browser preview and the hosted demo. Numbers are realistic, not real.
 import { MODELS, type ModelId } from "@shared/presets";
-import type { Benchmarks, DatasetInfo, GenEvent, GenRequest, Job, ModelStatus, Telemetry, TrainConfig, TrainRun } from "./api";
+import type { Benchmarks, DatasetInfo, GenEvent, GenRequest, Job, ModelStatus, RegisterResult, StackInfo, Telemetry, TrainConfig, TrainRun } from "./api";
 import { mockSystem } from "./mock";
+import { mockState } from "./mockShared";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const state: Record<string, { downloaded: boolean; verified: boolean }> = {};
@@ -52,7 +53,7 @@ export async function runJob<T>(kind: string, id: ModelId, onUpdate: (j: Job<T>)
     job.result = { files: files.map(([name, size]) => ({ name, size })), totalBytes: total, seconds: job.seconds, path: `C:\\Users\\you\\AppData\\Local\\LocalLLMLab\\models\\${id}` } as T;
   } else if (kind === "verify") {
     state[id] = { downloaded: true, verified: true };
-    job.result = { ok: true, files: files.map(([name, size]) => { const h = name.endsWith(".safetensors") ? hex(64) : hex(40); return { name, size, algo: name.endsWith(".safetensors") ? "sha256" : "git-sha1", expected: h, actual: h, match: true }; }) } as T;
+    job.result = { ok: true, files: files.map(([name, size]) => { const h = name.endsWith(".safetensors") ? hex(64) : hex(40); if (name.endsWith(".safetensors")) mockState.lastWeightsHash = h; return { name, size, algo: name.endsWith(".safetensors") ? "sha256" : "git-sha1", expected: h, actual: h, match: true }; }) } as T;
   } else if (kind === "load") {
     loaded = id;
     const weightBytes = a.params * bpp;
@@ -223,4 +224,26 @@ export async function trainState(since: number): Promise<TrainRun | null> {
 
 export async function stopTraining(): Promise<void> {
   trainStop = true;
+}
+
+
+export async function registerModel(id: ModelId): Promise<RegisterResult> {
+  await sleep(600);
+  const files = FILES[id].map(([name, size]) => ({ name, size }));
+  const complete = mockState.handDownloaded.has(id);
+  if (complete) state[id] = { downloaded: true, verified: false };
+  return { complete, missing: complete ? [] : files.map((f) => f.name), wrongSize: [], files, totalBytes: files.reduce((a, f) => a + f.size, 0), path: `C:\\Users\\you\\AppData\\Local\\LocalLLMLab\\models\\${id}` };
+}
+
+export async function stack(): Promise<StackInfo> {
+  await sleep(300);
+  const base = "C:\\Users\\you\\AppData\\Local\\LocalLLMLab";
+  return {
+    hardware: { os: "Windows", cpuName: mockSystem.cpuName, cpuThreads: mockSystem.cpuThreads, ramGB: mockSystem.ramGB, kind: mockSystem.kind, deviceName: mockSystem.deviceName, memoryGB: mockSystem.memoryGB, cudaVersion: mockSystem.kind === "cuda" ? "13.0" : null },
+    python: { version: "3.12.16", executable: `${base}\\runtime\\.venv\\Scripts\\python.exe`, base: "C:\\Users\\you\\AppData\\Roaming\\uv\\python\\cpython-3.12.16-windows-x86_64-none" },
+    environment: { path: `${base}\\runtime\\.venv` },
+    packages: { torch: mockSystem.kind === "cuda" ? "2.14.1+cu130" : "2.14.1+cpu", transformers: "5.23.0", peft: "0.21.3", accelerate: "1.15.0", safetensors: "0.8.0", tokenizers: "0.23.3", "huggingface-hub": "2.4.0", fastapi: "0.162.7", uvicorn: "0.54.0", psutil: "7.2.2", langgraph: "1.2.22", "langchain-openai": "1.8.0" },
+    folders: { data: base, models: `${base}\\models`, datasets: "C:\\Program Files\\Local LLM Lab\\resources\\datasets\\presets", runs: `${base}\\runs`, hfHome: `${base}\\models\\hf`, engine: "C:\\Program Files\\Local LLM Lab\\resources\\backend\\local_llm_lab", packages: `${base}\\runtime\\.venv\\Lib\\site-packages` },
+    loaded,
+  };
 }

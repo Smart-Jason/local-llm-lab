@@ -31,13 +31,14 @@ Local LLM Lab is a desktop app for understanding language models by actually run
 
 ## Features
 
-- **One-step setup.** On first launch the app detects your hardware and installs Python and the matching PyTorch build (NVIDIA CUDA, Apple Silicon or CPU) into a single folder. No administrator rights and no terminal.
+- **Set it up yourself, or in one click.** On first launch you can install every component by hand (uv, Python, an isolated environment, the PyTorch build for your hardware, the libraries), one command at a time, while the app explains each one and checks the result. Or let the app do it all. Either way, no administrator rights.
 - **Models that fit your laptop.** SmolLM2 135M, Qwen2.5 0.5B and Qwen2.5 1.5B, with a recommendation for your machine and the reason behind it. Every model is downloaded from a fixed version on Hugging Face and verified against its published hashes.
 - **See every token.** Click any word in an answer to see the ten candidates the model considered and how likely each one was. Change the temperature and watch the distribution shift, or view the exact prompt the model receives.
 - **Fine-tune with LoRA.** Four ready-to-use datasets. Follow the loss curve and a held-out evaluation live, watch the answers change every few steps, then compare the model with and without your adapter.
 - **Live performance dashboard.** CPU, RAM, GPU and VRAM over time, plus tokens per second, time per training step and peak memory.
 - **An AI tutor and an assistant.** The tutor explains what is on screen using your own measurements. The assistant can operate the app for you, such as setting up the right model and benchmarking it, and asks for approval before every download or training run.
 - **Safe by design.** The assistant has no shell access, can only use the preset models, stays within a 10 GB disk budget, and every action it takes is logged.
+- **See how it fits together.** An Architecture page maps every layer from your GPU up to the window, with the versions and folders on your machine. Each step also shows the Python behind it, and lets you download, hash, generate and train by hand in a built-in console.
 - **Learn as you go.** Concepts unlock as you use the app, and a built-in guide explains every screen. Available in English, Simplified Chinese and Traditional Chinese, with light and dark themes.
 
 ## Screenshots

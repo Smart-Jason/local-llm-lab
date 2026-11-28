@@ -199,6 +199,34 @@ export function getSystem(url: string): Promise<SystemInfo> {
   return url ? json(`${url}/api/system`) : Promise.resolve({ ...mockSystem });
 }
 
+/** Result of adopting files downloaded by hand: complete when every published file is on disk at its size. */
+export interface RegisterResult {
+  complete: boolean;
+  missing: string[];
+  wrongSize: string[];
+  files: (FileInfo & { sha256?: string | null; gitSha1?: string | null })[];
+  totalBytes: number;
+  path: string;
+}
+
+export function registerModel(url: string, id: ModelId): Promise<RegisterResult> {
+  return url ? json(`${url}/api/models/${id}/register`, { method: "POST" }) : mockApi.registerModel(id);
+}
+
+/** The layers under the lab, as the engine sees them (the Architecture page). */
+export interface StackInfo {
+  hardware: { os?: string; cpuName?: string; cpuThreads?: number; ramGB?: number; kind?: string; deviceName?: string; memoryGB?: number; cudaVersion?: string | null };
+  python: { version: string; executable: string; base: string | null };
+  environment: { path: string | null };
+  packages: Record<string, string | null>;
+  folders: { data: string; models: string; datasets: string; runs: string; hfHome: string | null; engine: string; packages: string };
+  loaded: ModelId | null;
+}
+
+export function getStack(url: string): Promise<StackInfo> {
+  return url ? json(`${url}/api/stack`) : mockApi.stack();
+}
+
 export function listModels(url: string): Promise<ModelStatus[]> {
   return url ? json(`${url}/api/models`) : mockApi.listModels();
 }

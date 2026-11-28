@@ -9,10 +9,10 @@ import { backendDir, runtimeDir, uvBinary, venvPython } from "./paths";
 
 export const PYTHON_VERSION = "3.12";
 export const TORCH_VERSION = "2.14.1";
-const TORCH_INDEX = "https://download.pytorch.org/whl";
+export const TORCH_INDEX = "https://download.pytorch.org/whl";
 
 /** Approximate PyTorch download sizes in bytes, measured from the wheel files. */
-const TORCH_DOWNLOAD: Record<string, number> = {
+export const TORCH_DOWNLOAD: Record<string, number> = {
   "windows-cu130": 1.99e9,
   "windows-cu126": 2.6e9,
   "windows-cpu": 0.124e9,
@@ -21,12 +21,12 @@ const TORCH_DOWNLOAD: Record<string, number> = {
   "linux-cpu": 0.196e9,
   "macos-pypi": 0.127e9,
 };
-const PYTHON_DOWNLOAD = 0.03e9;
-const LIBS_DOWNLOAD = 0.15e9;
+export const PYTHON_DOWNLOAD = 0.03e9;
+export const LIBS_DOWNLOAD = 0.15e9;
 /** Unpacked files take roughly this much more space than the compressed downloads. */
 const UNPACK_FACTOR = 1.5; // measured: 2.17 GB download -> 3.2 GB on disk (Windows, CUDA 13.0)
 
-function torchBuildFor(hw: HardwareInfo): TorchBuild {
+export function torchBuildFor(hw: HardwareInfo): TorchBuild {
   // Development only: test another build on this machine, e.g. LLL_FORCE_TORCH_BUILD=cpu
   const forced = process.env.LLL_FORCE_TORCH_BUILD as TorchBuild | undefined;
   if (forced) return forced;
@@ -98,7 +98,7 @@ async function freeBytes(dir: string): Promise<number> {
   }
 }
 
-function classify(stderr: string): string {
+export function classify(stderr: string): string {
   const s = stderr.toLowerCase();
   if (/no space left|not enough space|os error 112|os error 28/.test(s)) return "error.disk";
   if (/dns|timed out|connection|network|error sending request|tls|certificate/.test(s)) return "error.network";

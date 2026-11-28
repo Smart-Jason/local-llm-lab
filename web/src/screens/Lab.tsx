@@ -1,7 +1,7 @@
 // The main window after setup: title bar, icon rail, the current page, and a status bar with live telemetry.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Bot, Boxes, Check, Database, FlaskConical, FolderOpen, Languages, MessageSquareText, Moon, Settings as SettingsIcon, Sun } from "lucide-react";
+import { BookOpen, Bot, Boxes, Check, Database, Network, FlaskConical, FolderOpen, Languages, MessageSquareText, Moon, Settings as SettingsIcon, Sun } from "lucide-react";
 import type { Language, Settings } from "@shared/types";
 import { MODELS, type ModelId } from "@shared/presets";
 import { listModels, useTelemetry } from "@/lib/api";
@@ -16,11 +16,12 @@ import TrainView from "./train/TrainView";
 import Assistant from "./Assistant";
 import Datasets from "./Datasets";
 import Guide from "./Guide";
+import Architecture from "./Architecture";
 import Journal, { ProgressRing } from "./Journal";
 import { CONCEPTS, useLearning } from "@/lib/learning";
 import SettingsPage, { LANGUAGES } from "./Settings";
 
-export type View = { name: "home" } | { name: "run"; modelId: ModelId } | { name: "train"; modelId: ModelId } | { name: "assistant" } | { name: "datasets" } | { name: "guide" } | { name: "learning" } | { name: "settings" };
+export type View = { name: "home" } | { name: "run"; modelId: ModelId } | { name: "train"; modelId: ModelId } | { name: "assistant" } | { name: "datasets" } | { name: "architecture" } | { name: "guide" } | { name: "learning" } | { name: "settings" };
 
 export default function Lab({ backendUrl, settings }: { backendUrl: string; settings: Settings }) {
   const { t } = useTranslation();
@@ -99,6 +100,9 @@ export default function Lab({ backendUrl, settings }: { backendUrl: string; sett
           <IconButton label={t("nav.datasets")} active={view.name === "datasets"} onClick={() => setView({ name: "datasets" })}>
             <Database size={17} />
           </IconButton>
+          <IconButton label={t("nav.architecture")} active={view.name === "architecture"} onClick={() => setView({ name: "architecture" })}>
+            <Network size={17} />
+          </IconButton>
           <IconButton label={t("nav.guide")} active={view.name === "guide"} onClick={() => setView({ name: "guide" })}>
             <BookOpen size={17} />
           </IconButton>
@@ -129,6 +133,7 @@ export default function Lab({ backendUrl, settings }: { backendUrl: string; sett
           )}
           {view.name === "learning" && <Journal />}
           {view.name === "datasets" && <Datasets backendUrl={backendUrl} />}
+          {view.name === "architecture" && <Architecture backendUrl={backendUrl} />}
           {view.name === "guide" && <Guide />}
           {view.name === "assistant" && <Assistant backendUrl={backendUrl} onOpenSettings={() => setView({ name: "settings" })} />}
           {view.name === "settings" && <SettingsPage installDir={settings.installDir} hasApiKey={!!settings.hasApiKey} backendUrl={backendUrl} />}

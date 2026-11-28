@@ -2,19 +2,22 @@
 // finished ones are marked "Learned" (with a reward toast), and the page ends with a summary.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { AlertTriangle, Award, Check, ChevronDown, ChevronRight, Cpu, Loader2, MemoryStick, Monitor, Terminal, Trophy, Zap } from "lucide-react";
+import { AlertTriangle, Award, Check, ChevronDown, ChevronRight, Cpu, Hand, Loader2, MemoryStick, Monitor, Terminal, Trophy, Wand2, Zap } from "lucide-react";
 import type { HardwareInfo, InstallEvent, InstallPlan, InstallStageId, TorchCheck } from "@shared/types";
 import { bridge } from "@/lib/bridge";
 import { formatBytes, formatGB } from "@/lib/format";
 import { useLearning } from "@/lib/learning";
 import { Button, Notice, ProgressBar, PropertyList, Section, Spinner } from "@/components/ui";
 import { StepLayout } from "./Onboarding";
+import ManualSetup from "./ManualSetup";
+import { getHandsOn, setHandsOn } from "@/lib/handsOn";
 
 type StageStatus = "pending" | "active" | "done" | "error";
-type Phase = "review" | "installing" | "done" | "error";
+type Phase = "review" | "manual" | "installing" | "done" | "error";
+type Mode = "manual" | "auto";
 
 /** Which concept each install stage teaches. */
-const CONCEPT: Record<InstallStageId, string> = { python: "python", venv: "venv", torch: "pytorch", libs: "libraries", verify: "verify" };
+export const CONCEPT: Record<InstallStageId, string> = { python: "python", venv: "venv", torch: "pytorch", libs: "libraries", verify: "verify" };
 
 export default function SetupStep({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
   const { t } = useTranslation();
@@ -31,6 +34,11 @@ export default function SetupStep({ onBack, onDone }: { onBack: () => void; onDo
   const [error, setError] = useState<{ stage: InstallStageId; key: string } | null>(null);
   const [verified, setVerified] = useState<TorchCheck | null>(null);
   const [details, setDetails] = useState(false);
+  const [mode, setModeState] = useState<Mode>(getHandsOn);
+  const setMode = (m: Mode) => {
+    setModeState(m);
+    setHandsOn(m);
+  };
 
   useEffect(() => {
     Promise.all([bridge.probeHardware(), bridge.installPlan(), bridge.getSettings(), bridge.defaultInstallDir()]).then(([h, p, s, d]) => {
@@ -107,6 +115,8 @@ export default function SetupStep({ onBack, onDone }: { onBack: () => void; onDo
     );
   }
 
+  if (phase === "manual") return <ManualSetup hw={hw} onBack={() => setPhase("review")} onDone={onDone} />;
+
   const unsupported = hw.profile === "unsupported";
   const stages = plan.stages;
   const learnedCount = stages.filter((s) => status[s.id] === "done").length;
@@ -120,6 +130,10 @@ export default function SetupStep({ onBack, onDone }: { onBack: () => void; onDo
         </Button>
         {unsupported ? (
           <span className="ml-auto text-xs text-bad">{t("install.unsupported")}</span>
+        ) : mode === "manual" ? (
+          <Button variant="primary" size="lg" className="ml-auto" onClick={() => setPhase("manual")}>
+            {t("install.mode.startManual")}
+          </Button>
         ) : (
           <Button variant="primary" size="lg" className="ml-auto" onClick={start}>
             {t("install.start")} · {formatBytes(plan.totalDownloadBytes)}
@@ -147,7 +161,12 @@ export default function SetupStep({ onBack, onDone }: { onBack: () => void; onDo
 
   return (
     <StepLayout wide eyebrow={t("install.eyebrow")} title={t("install.title")} subtitle={t("install.subtitle")} aside={<Meter n={learnedCount} total={stages.length} />} footer={footer}>
-      {phase === "review" && <Review hw={hw} plan={plan} dir={dir} unsupported={unsupported} vars={vars} />}
+      {phase === "review" && (
+        <>
+          <Review hw={hw} plan={plan} dir={dir} unsupported={unsupported} vars={vars} />
+          {!unsupported && <ModeChoice mode={mode} onChange={setMode} />}
+        </>
+      )}
 
       {(phase === "installing" || phase === "error") && (
         <div className="grid grid-cols-[230px_minmax(0,1fr)] gap-5">
@@ -180,7 +199,45 @@ export default function SetupStep({ onBack, onDone }: { onBack: () => void; onDo
 
 /* ----------------------------------------------------------------- pieces */
 
-function Meter({ n, total }: { n: number; total: number }) {
+function ModeChoice({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
+  const { t } = useTranslation();
+  const options: { id: Mode; icon: typeof Hand }[] = [
+    { id: "manual", icon: Hand },
+    { id: "auto", icon: Wand2 },
+  ];
+  return (
+    <div className="mt-5">
+      <div className="mb-2 text-[11px] font-semibold tracking-wide text-ink-3 uppercase">{t("install.mode.title")}</div>
+      <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label={t("install.mode.title")}>
+        {options.map(({ id, icon: Icon }) => {
+          const on = mode === id;
+          return (
+            <button
+              key={id}
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(id)}
+              className={`flex items-start gap-3 rounded-lg border p-3.5 text-left transition-colors ${on ? "border-accent bg-accent-soft" : "border-line bg-panel hover:bg-hover"}`}
+            >
+              <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${on ? "bg-accent text-accent-ink" : "bg-subtle text-ink-2"}`}>
+                <Icon size={16} aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-2 font-semibold">
+                  {t(`install.mode.${id}`)}
+                  {id === "manual" && <span className="rounded bg-accent px-1.5 py-px text-[10px] font-semibold text-accent-ink">{t("install.mode.recommended")}</span>}
+                </span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-ink-2">{t(`install.mode.${id}Body`)}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function Meter({ n, total }: { n: number; total: number }) {
   const { t } = useTranslation();
   return (
     <div className="w-36 shrink-0 rounded-lg border border-line bg-panel px-3 py-2.5 text-center">
@@ -316,7 +373,7 @@ function Focus({ index, total, concept, torchKind, vars, size, progress }: { ind
   );
 }
 
-function Complete({ stages, verified, expectGpu }: { stages: InstallStageId[]; verified: TorchCheck | null; expectGpu: boolean }) {
+export function Complete({ stages, verified, expectGpu, body }: { stages: InstallStageId[]; verified: TorchCheck | null; expectGpu: boolean; body?: string }) {
   const { t } = useTranslation();
   const gpuMissing = expectGpu && verified?.device === "cpu";
   return (
@@ -328,7 +385,7 @@ function Complete({ stages, verified, expectGpu }: { stages: InstallStageId[]; v
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-semibold tracking-wide text-accent uppercase">{t("install.doneEyebrow")}</div>
           <h2 className="text-xl font-semibold tracking-tight">{t("install.doneTitle")}</h2>
-          <p className="mt-1 text-ink-2">{t("install.doneBody", { n: stages.length })}</p>
+          <p className="mt-1 text-ink-2">{body ?? t("install.doneBody", { n: stages.length })}</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {stages.map((id) => (
               <span key={id} className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-soft-ink">

@@ -104,7 +104,103 @@
     "learnedState": "已学会",
     "doneEyebrow": "第 0 步完成",
     "doneTitle": "你的电脑已准备就绪",
-    "doneBody": "你学会了 {{n}} 个概念。接下来，选择一个模型并第一次运行它。"
+    "doneBody": "你学会了 {{n}} 个概念。接下来，选择一个模型并第一次运行它。",
+    "mode": {
+      "title": "选择安装方式",
+      "manual": "分步安装",
+      "manualBody": "每条命令由你亲手输入，了解每个组件的作用。每一步完成后，应用会先检查再进入下一步。",
+      "auto": "自动安装",
+      "autoBody": "由应用替你完成所有步骤，适合想尽快开始使用的情况。",
+      "recommended": "推荐",
+      "startManual": "开始分步安装"
+    },
+    "manual": {
+      "eyebrow": "第 0 步 · 亲手安装",
+      "title": "搭建你的 AI 工作环境",
+      "subtitle": "一共六条命令，一次一条。每条命令安装一个组件，应用确认安装成功后才会进入下一步。",
+      "stepOf": "第 {{n}} 步，共 {{total}} 步",
+      "command": "适用于这台电脑的命令",
+      "runsIn": "命令在 <0>{{path}}</0> 中运行",
+      "hint": "输入上面的命令或粘贴到这里，然后按回车。也可以在你自己的终端中进入这个文件夹运行，然后点击“检查”。",
+      "placeholder": "输入命令",
+      "run": "运行",
+      "stop": "停止",
+      "check": "检查",
+      "checking": "正在检查这台电脑…",
+      "next": "下一步",
+      "finish": "完成安装",
+      "exitOk": "用时 {{s}} 秒",
+      "exitFail": "已停止，退出码 {{code}}",
+      "auto": "改用自动安装",
+      "already": "这台电脑上已经完成了这一步。",
+      "blocked": "这条命令没有运行。",
+      "doneBody": "{{n}} 个组件都由你亲手安装完成。从现在起，实验室就运行在你刚刚搭建的环境上。",
+      "uv": {
+        "title": "uv",
+        "what": "安装 Python 及其软件包的工具。",
+        "detail": "uv 负责下载 Python、创建环境和安装软件包，比 pip 快得多。它的安装程序会把 uv 放在你的用户文件夹中，并添加到 PATH，不需要管理员权限。"
+      },
+      "explain": {
+        "uv_powershell": "从 astral.sh 下载 uv 官方安装程序并运行。ByPass 只对这一个 PowerShell 进程生效，不会改动系统设置。",
+        "uv_sh": "从 astral.sh 下载 uv 官方安装程序，并用 sh 运行。",
+        "python": "让 uv 下载 Python 3.12，并保存在 uv 自己的文件夹中。电脑上原有的 Python 不受影响。",
+        "venv": "在 .venv 文件夹中创建一个使用 Python 3.12 的独立环境。装进去的东西都只留在这个环境里。",
+        "torch": "--python .venv 表示装进你刚创建的环境。命令末尾如果有 --index-url，这个地址用来选择为你的硬件编译的 PyTorch 版本。",
+        "libs": "把 requirements.txt 中列出的库都装进 .venv：transformers 负责加载模型，peft 提供 LoRA，fastapi 运行实验室的引擎，还有其他几个。这个文件已由应用放在文件夹中。",
+        "verify": "用环境自己的 Python 运行一个小脚本：加载 PyTorch，找到你的 GPU 或 CPU，并在上面做一次计算。"
+      }
+    },
+    "guard": {
+      "empty": "请先输入命令。",
+      "busy": "还有一条命令正在运行。",
+      "admin": "安装过程不需要管理员权限，因此 sudo 等命令会被拦截。",
+      "operators": "这里不允许使用管道、重定向和连续命令（; & | >），请一次运行一条命令。",
+      "untrustedSource": "只允许使用 uv 官方安装程序、PyPI 和 PyTorch 官方下载站。已拦截：{{detail}}",
+      "uvMissing": "uv 还没有安装，或者应用找不到它。请先完成第 1 步。",
+      "outsideFolder": "这条命令会写到安装文件夹以外的位置（{{detail}}）。请把所有内容都放在下方显示的文件夹中。",
+      "unknownFile": "这里只能使用安装文件夹中的 requirements.txt。",
+      "unknownOption": "安装过程不需要 {{detail}} 这个选项。",
+      "unknownPackage": "{{detail}} 不属于实验室需要安装的内容，因此不会安装。",
+      "systemPython": "请使用环境中的 Python（Windows 上是 .venv\\Scripts\\python，其他系统是 .venv/bin/python），而不是系统自带的 Python。",
+      "pythonArgs": "安装过程中，环境里的 Python 只能运行 verify_torch.py 或 --version。",
+      "noVenv": "环境还不存在，请先完成创建环境这一步。",
+      "notAllowed": "安装过程只运行 uv 和环境中的 Python，因此这里不允许使用 {{detail}}。",
+      "hfOnlyDownload": "这里的 hf 只用来下载模型（hf download …）。",
+      "notPreset": "{{detail}} 不是实验室提供的三个模型之一。",
+      "needsRevision": "请加上 --revision 和上面显示的提交编号，这样你下载的文件才会和其他人完全相同。",
+      "wrongRevision": "实验室为每个模型固定了一个提交。请使用上面显示的 --revision，而不是 {{detail}}。",
+      "needsLocalDir": "请加上 --local-dir 和上面显示的文件夹，让文件放到实验室会去找的位置。",
+      "outsideModels": "这里只能使用 models 文件夹里的路径（{{detail}}）。",
+      "hashOnly": "这里只能用这个工具计算文件的 SHA-256，请完全按照上面的写法。",
+      "notExample": "这里的 Python 只能运行两个示例脚本：examples/generate.py 和 examples/train_lora.py。",
+      "needsModel": "请加上 --model 和上面显示的模型文件夹。",
+      "modelMissing": "{{detail}} 还没有下载，请先在运行页面下载。",
+      "badValue": "{{detail}} 超出了实验室允许的范围。",
+      "labNotAllowed": "这个命令行只运行 hf download、示例脚本和系统自带的哈希工具，因此这里不允许使用 {{detail}}。",
+      "engineBusy": "app 正在使用这个模型（训练、生成或加载中）。请等它完成或先停止，再运行脚本。"
+    },
+    "check": {
+      "uvOk": "uv {{version}} 已安装在 {{path}}。",
+      "uvMissing": "uv 还没有安装，请运行上面的命令。",
+      "uvBroken": "找到了 uv，但无法启动。请重新运行安装程序。",
+      "pythonOk": "Python {{version}} 已安装在 {{path}}。",
+      "pythonMissing": "Python {{version}} 还没有安装。",
+      "venvOk": "环境已就绪，使用 Python {{version}}。",
+      "venvMissing": ".venv 中还没有环境。",
+      "venvBroken": "环境存在，但其中的 Python 无法启动。在命令末尾加上 --clear 重新创建。",
+      "venvWrongPython": "环境使用的是 Python {{version}}，但实验室需要 {{want}}。在命令末尾加上 --clear 重新创建。",
+      "torchOk": "PyTorch {{version}} 可以在 {{device}} 上运行。",
+      "torchOkCpu": "PyTorch {{version}} 可以在 CPU 上运行。",
+      "torchMissing": "环境中还没有安装 PyTorch。",
+      "torchBroken": "PyTorch 已安装，但加载失败。请重新运行命令。",
+      "torchCpuBuild": "这是只支持 CPU 的 PyTorch 版本，用不到你的 GPU。请在上面的命令末尾加上 --reinstall 再运行一次。",
+      "gpuUnused": "PyTorch 无法访问你的 GPU，模型会在 CPU 上运行。通常更新显卡驱动即可解决。",
+      "libsOk": "所有库都能正常加载：transformers {{transformers}}，peft {{peft}}。",
+      "libsMissing": "还缺少：{{names}}。",
+      "libsBroken": "无法检查这些库，请重新运行命令。",
+      "unknown": "这一步无法检查。",
+      "finishFailed": "上次检查之后环境有变化。请重新运行上面的步骤，然后再完成安装。"
+    }
   },
   "starting": {
     "title": "正在启动引擎",
@@ -163,7 +259,8 @@
     "loaded": "已加载",
     "noModel": "未加载模型",
     "assistant": "助手",
-    "guide": "使用指南"
+    "guide": "使用指南",
+    "architecture": "系统架构"
   },
   "reason": {
     "best": {
@@ -206,7 +303,13 @@
         "generation": "默认的生成参数",
         "tokenizer": "分词器：文字 ↔ token 编号",
         "notes": "作者的训练记录"
-      }
+      },
+      "manualIntro": "用 Hugging Face 的命令行工具 hf 亲手下载模型文件。它在第 0 步安装库的时候已经一起装好了。",
+      "manualExplain": "--revision 固定到一个确切的提交，保证每个人下载的文件完全相同。每个 --include 保留一类文件（配置、权重、分词器），跳过仓库里的其他格式。--local-dir 把文件放到实验室会去找的位置。",
+      "check": "检查文件",
+      "checking": "正在把你的文件夹与 Hugging Face 公布的文件清单对比…",
+      "missing": "有 {{n}} 个文件缺失或不完整：{{names}}。请重新运行命令，已下载的文件会自动跳过。",
+      "registerError": "无法与 Hugging Face 对比文件：{{msg}}"
     },
     "verify": {
       "title": "校验文件",
@@ -215,7 +318,15 @@
       "ok": "全部 {{n}} 个文件一致。",
       "bad": "部分文件不一致。请重新下载后再使用该模型。",
       "algo": "方法",
-      "match": "一致"
+      "match": "一致",
+      "yourself": {
+        "title": "亲手计算哈希",
+        "intro": "用操作系统自带的工具计算 {{file}} 的 SHA-256，并与 Hugging Face 公布的值对比。哪怕只改动一个字节，算出的哈希也会完全不同。",
+        "expected": "公布的哈希：",
+        "match": "哈希一致。这个文件与 Hugging Face 公布的完全相同。",
+        "mismatch": "哈希不一致，这不是公布的那个文件。请重新下载。",
+        "noHash": "输出中没有找到哈希值。"
+      }
     },
     "load": {
       "title": "加载到内存",
@@ -244,7 +355,8 @@
       "bench": "测一下速度",
       "benchRunning": "测速中…",
       "benchResult": "本机速度 {{tps}} tokens/秒。模型页已改为显示该实测值。",
-      "continue": "试一试"
+      "continue": "试一试",
+      "codeIntro": "加载模型只需要四步调用。下面就是引擎为这个模型实际运行的代码。"
     },
     "lab": {
       "title": "推理实验室",
@@ -271,7 +383,13 @@
         "speed": "速度",
         "kv": "注意力缓存"
       },
-      "clickHint": "点击一个 token"
+      "clickHint": "点击一个 token",
+      "codeIntro": "每次点击“生成”都会运行这个循环：每产生一个新 token 做一次前向计算，再根据概率选出下一个。",
+      "yourself": {
+        "title": "在应用之外运行",
+        "intro": "把同样的循环写成独立脚本 examples/generate.py，它会打印每个 token 的候选。脚本是一个独立的程序，会从同一个文件夹再加载一份模型。如果两份放不下，app 会先卸载自己的那份，并告诉你。",
+        "explain": "--model 是你下载的模型文件夹；--prompt 和 --temperature 就是上面设置的值。"
+      }
     },
     "explain": {
       "title": "刚才发生了什么",
@@ -370,7 +488,8 @@
       "batch": "批大小",
       "batchHint": "每一步使用的示例数。越大越稳定，但占用更多内存。",
       "summary": "在这台电脑上约需 {{min}} 分钟 · 仅训练约 {{pct}} 的参数 · 原始模型文件不会被修改。",
-      "start": "开始训练"
+      "start": "开始训练",
+      "codeIntro": "点击“开始”后会运行这段代码：先在注意力层加上 LoRA，再让模型从一批批示例中学习。"
     },
     "live": {
       "progress": "第 {{step}} / {{total}} 步",
@@ -452,7 +571,12 @@
         "detail": "原始模型文件保持不变，因此可以关闭适配器进行对比。"
       }
     },
-    "soon": "训练"
+    "soon": "训练",
+    "yourself": {
+      "title": "用脚本训练",
+      "intro": "把同样的训练写成独立脚本 examples/train_lora.py。它会打印 loss、训练前后的测试 loss 和各自的回答，最后把适配器保存到 runs 文件夹。脚本是一个独立的程序，会再加载一份模型。如果两份放不下，app 会先卸载自己的那份，并告诉你。",
+      "explain": "--model 是你下载的模型文件夹，其他参数就是上面设置的值。"
+    }
   },
   "agent": {
     "tutor": "问问讲解助手",
@@ -667,5 +791,177 @@
     "contents": "目录",
     "copy": "复制",
     "copied": "已复制"
+  },
+  "handsOn": {
+    "title": "亲手试试",
+    "sub": "同一步骤，在命令行中完成",
+    "codeTitle": "背后的代码",
+    "codeSub": "引擎实际运行的代码，代入了你的设置",
+    "hint": "输入或粘贴上面的命令，然后按回车。这个命令行在实验室的文件夹中运行，并已启用它的环境，所以 python 和 hf 都是你亲手安装的那一份。",
+    "byHand": "亲手操作",
+    "forMe": "替我完成",
+    "memory": {
+      "vram": "显存",
+      "ram": "内存",
+      "kept": "脚本会另外加载一份 {{model}}，大约需要 {{need}} {{where}}，现在还有 {{free}} 可用。两份都放得下，app 会保留已加载的模型。",
+      "freed": "脚本会另外加载一份 {{model}}，大约需要 {{need}} {{where}}，但 app 加载的那份占用后剩余空间不够。app 已卸载自己的那份（{{freed}}），现在有 {{free}} 可用。"
+    },
+    "released": {
+      "body": "为了给命令行里的脚本腾出空间，app 卸载了这个模型。脚本运行完后，重新加载就能继续在这里使用。",
+      "reload": "重新加载"
+    }
+  },
+  "arch": {
+    "title": "系统架构",
+    "refresh": "刷新",
+    "intro": "实验室依赖的所有组件，从你的硬件一直到这个窗口。点选一个组件，查看它的作用和它在你电脑上的位置；也可以选择一个请求，看它如何一层层经过这些组件。",
+    "offline": "引擎没有响应，因此缺少版本和文件夹信息。",
+    "follow": "跟随",
+    "followTitle": "逐步说明",
+    "where": "在这台电脑上",
+    "cloud": "云端服务",
+    "loaded": "已加载 {{id}}",
+    "adapterSize": "每次训练几 MB",
+    "uvSub": "安装工具",
+    "built": "你刚刚搭建的内容",
+    "builtBody": "每一层都运行在下面那一层之上，实验室的引擎运行在所有这些之上。实验室里的“系统架构”页面会展示完整的结构。",
+    "layer": {
+      "interface": "界面",
+      "engine": "引擎",
+      "data": "数据",
+      "libraries": "库",
+      "compute": "计算",
+      "environment": "环境",
+      "runtime": "运行时",
+      "hardware": "硬件"
+    },
+    "node": {
+      "app": {
+        "title": "桌面应用",
+        "what": "你正在使用的这个窗口，由 Electron 承载、React 绘制。它本身不含 AI，所有工作都交给引擎完成。",
+        "how": "它通过 127.0.0.1 上的 HTTP 与引擎通信，并通过 WebSocket 每秒接收一次实时监测数据。"
+      },
+      "agents": {
+        "title": "讲解助手和操作助手",
+        "what": "两个基于 LangGraph 的 agent。讲解助手解释屏幕上的内容；操作助手可以通过固定的 16 个工具操作实验室。",
+        "how": "它们需要 DeepSeek API key。会下载、训练或删除内容的工具，都会先暂停等待你的确认。"
+      },
+      "deepseek": {
+        "title": "DeepSeek API",
+        "what": "两个助手用来思考的大语言模型。它运行在 DeepSeek 的云端，而不是你的电脑上。",
+        "how": "只有助手会用到它。你发给本地模型的提示词不会离开你的电脑。"
+      },
+      "engine": {
+        "title": "本地引擎",
+        "what": "应用在后台启动的一个 Python 程序（FastAPI），负责下载、校验和加载模型、生成文本、训练以及监测硬件。",
+        "how": "它只监听 127.0.0.1，网络上的其他设备无法访问。它运行在你第 0 步搭建的环境上。"
+      },
+      "models": {
+        "title": "模型文件",
+        "what": "一个模型就是一个装着普通文件的文件夹：model.safetensors 存放权重，config.json 描述网络结构，tokenizer.json 是词表。",
+        "how": "从 Hugging Face 的固定提交下载，加载前会与公布的 SHA-256 哈希逐一比对。"
+      },
+      "datasets": {
+        "title": "数据集",
+        "what": "JSONL 格式的提示词和回答，分成模型用来学习的训练集，以及训练时从不使用的测试集。",
+        "how": "随应用一起提供，可以在“数据集”页面浏览。"
+      },
+      "adapters": {
+        "title": "LoRA 适配器",
+        "what": "训练的产物：一些小的额外矩阵，可以改变模型的表现，却不改动原始权重。",
+        "how": "每次训练都保存在 runs 文件夹中。基础模型保持不变，所以适配器可以随时开启或关闭。"
+      },
+      "hub": {
+        "title": "Hugging Face Hub",
+        "what": "托管模型文件的公共网站，每个版本都以 git 提交的形式保存。",
+        "how": "实验室只下载三个预设仓库，并且各自固定在一个提交。"
+      },
+      "transformers": {
+        "title": "transformers",
+        "what": "Hugging Face 的库，了解每种模型结构：读取 config.json、搭建网络、加载权重并运行分词器。",
+        "how": "引擎用它加载模型，以及在文本和 token 之间相互转换。"
+      },
+      "peft": {
+        "title": "peft",
+        "what": "参数高效微调。它给现有模型加上 LoRA 矩阵并只训练这一部分，所以训练可以在笔记本上完成。",
+        "how": "在“训练”页面中使用。"
+      },
+      "torch": {
+        "title": "PyTorch",
+        "what": "底层的数学引擎：张量、矩阵乘法和梯度，在你的 GPU（CUDA 或 Metal）或 CPU 上运行。",
+        "how": "第 0 步按你的硬件安装了对应的版本。版本号的结尾会说明是哪一种，例如 +cu130。"
+      },
+      "venv": {
+        "title": "环境",
+        "what": "实验室专用的 Python 软件包文件夹。实验室需要的东西都装在这里，电脑上的其他部分不受影响。",
+        "how": "第 0 步用 uv venv 创建。删除这个文件夹就会移除所有软件包。"
+      },
+      "python": {
+        "title": "Python 运行时",
+        "what": "运行引擎和各个库的解释器。",
+        "how": "第 0 步由 uv 安装，环境会指向它。"
+      },
+      "uv": {
+        "title": "uv",
+        "what": "安装 Python、创建环境并安装所有软件包的工具。",
+        "how": "你在第 0 步的第一步亲手安装了它。实验室运行时不需要它。"
+      },
+      "hardware": {
+        "title": "硬件",
+        "what": "你的 CPU、内存和 GPU。模型权重必须装得进设备的内存，设备的速度决定了 token 出现得有多快。",
+        "how": "引擎用 psutil 读取使用情况，NVIDIA 显卡还会用 NVML。这些就是实时数据栏里的数字。"
+      }
+    },
+    "flow": {
+      "generate": {
+        "title": "生成一次回答",
+        "steps": [
+          "你输入提示词，点击“生成”。",
+          "应用把它发送给你电脑上的引擎（127.0.0.1），而不是互联网。",
+          "模型文件中的分词器把你的文字转换成 token 编号。",
+          "transformers 每产生一个新 token 就让模型做一次前向计算，并复用 KV 缓存。",
+          "PyTorch 把每次计算转换成设备上的矩阵运算。",
+          "你的 GPU 或 CPU 完成运算，这就是你在实时数据中看到的负载。",
+          "引擎根据概率选出下一个 token，连同排名靠前的候选一起实时传回。",
+          "应用在每个 token 到达时显示它。点选一个 token 可以查看它的候选。"
+        ]
+      },
+      "train": {
+        "title": "用 LoRA 训练",
+        "steps": [
+          "你选择数据集和设置，点击“开始”。",
+          "引擎加载模型，准备一批批示例。",
+          "它从 train.jsonl 读取提示词和回答，并把 test.jsonl 留作评估。",
+          "peft 冻结模型，在注意力层加上 LoRA 矩阵，只有这部分会学习。",
+          "PyTorch 为每一批计算 loss 和梯度。",
+          "这时大部分工作由 GPU 或 CPU 完成，可以看到使用率和内存上升。",
+          "训练结束后只保存 LoRA 权重，也就是一个几 MB 的适配器。",
+          "应用比较开启和关闭适配器时的回答。"
+        ]
+      },
+      "download": {
+        "title": "下载一个模型",
+        "steps": [
+          "你运行 hf download，或者点击下载按钮。",
+          "Hugging Face 发送某个固定提交的文件，所以每个人拿到的文件都完全相同。",
+          "文件以普通文件的形式保存在 models 文件夹中，可以直接打开查看。",
+          "引擎把它们与公布的清单对比，并计算每个文件的哈希。",
+          "只有校验通过的文件才会被加载。"
+        ]
+      },
+      "agent": {
+        "title": "询问助手",
+        "steps": [
+          "你向讲解助手或操作助手提问。",
+          "助手附上屏幕上的内容和你电脑的实测数据。",
+          "云端的 DeepSeek 模型决定怎么回答，或者调用哪个工具。",
+          "工具是应用里固定的函数，任何会改动你电脑的操作都会先等你确认。",
+          "工具通过本地引擎执行，和按钮的执行方式相同。",
+          "回答和每一个操作都会显示在应用中，并且所有操作都有记录。"
+        ]
+      }
+    },
+    "throughout": "全程",
+    "underneath": "环境和 Python 没有编号，因为它们不是单独的一站：引擎本身就是一个在 .venv 里运行的 Python 进程，上面的每一步都运行在它们之上。uv 在这里完全用不到，它只在第 0 步负责安装。"
   }
 }
