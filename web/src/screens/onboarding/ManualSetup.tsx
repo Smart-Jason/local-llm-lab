@@ -37,6 +37,9 @@ export default function ManualSetup({ hw, onBack, onDone }: { hw: HardwareInfo; 
   }, []);
 
   const step = plan?.steps[index];
+  // Read inside check() without making it change on every render (the arrival effect depends on it).
+  const latest = useRef({ plan, checks });
+  latest.current = { plan, checks };
 
   const check = useCallback(
     async (id: ManualStepId, quiet = false) => {
@@ -49,6 +52,24 @@ export default function ManualSetup({ hw, onBack, onDone }: { hw: HardwareInfo; 
       if (quiet && !r.ok) return;
       setChecks((c) => ({ ...c, [id]: quiet ? { ...r, already: true } : r }));
       if (r.ok && id !== "uv") learn(CONCEPT[id as InstallStageId]);
+      if (!r.ok) {
+        // An earlier step may have been undone (for example, the folder was deleted): go back to the first one.
+        const { plan: p, checks: done } = latest.current;
+        const earlier = p ? p.steps.slice(0, p.steps.findIndex((s) => s.id === id)) : [];
+        for (const [i, s] of earlier.entries()) {
+          if (!done[s.id]?.ok) continue;
+          const again = await bridge.checkStep(s.id);
+          if (started !== epoch.current) return;
+          if (again.ok) continue;
+          setChecks((c) => {
+            const next = { ...c };
+            for (const later of p!.steps.slice(i)) delete next[later.id];
+            return { ...next, [s.id]: again };
+          });
+          setIndex(i);
+          return;
+        }
+      }
     },
     [learn],
   );

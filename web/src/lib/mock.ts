@@ -130,7 +130,8 @@ async function simulateInstall() {
    passes once the expected command (or anything starting with the same words) has been run. */
 const runListeners = new Set<(e: RunEvent) => void>();
 const runEmit = (e: RunEvent) => runListeners.forEach((l) => l(e));
-const doneSteps = new Set<ManualStepId>();
+/** Exported so a test can undo steps, as if the folder had been deleted. */
+export const doneSteps = new Set<ManualStepId>();
 
 function manualPlanMock(): ManualPlan {
   const p = plan();
@@ -245,6 +246,18 @@ export const mockBridge: LabBridge = {
     if (!step) return { ok: false, reasonKey: "notAllowed", detail: text.split(/\s+/)[0] };
     if (step.id !== "uv" && !doneSteps.has("uv")) return { ok: false, reasonKey: "uvMissing" };
     mockRunning = true;
+    // Like the real commands: a step fails when what it builds on is missing (for example, the folder was deleted).
+    const needs: Partial<Record<ManualStepId, ManualStepId>> = { venv: "python", torch: "venv", libs: "venv", verify: "venv" };
+    const missing = needs[step.id] && !doneSteps.has(needs[step.id]!) ? needs[step.id] : null;
+    if (missing) {
+      void (async () => {
+        await sleep(400);
+        runEmit({ type: "output", line: missing === "python" ? "error: No interpreter found for Python 3.12 in managed installations" : "error: No virtual environment found for executable name `.venv`; run `uv venv` to create an environment, or pass `--system` to install into a non-virtual environment" });
+        mockRunning = false;
+        runEmit({ type: "exit", code: 2, seconds: 0.4 });
+      })();
+      return { ok: true };
+    }
     void (async () => {
       const t0 = Date.now();
       for (const l of CANNED[step.id]) {
@@ -271,7 +284,7 @@ export const mockBridge: LabBridge = {
     const torch = { torchVersion: "2.14.1+cu130", device: "cuda" as const, deviceName: hardware.gpu?.name ?? "GPU" };
     const ok: Record<ManualStepId, StepCheck> = {
       uv: { ok: true, messageKey: "uvOk", vars: { version: "0.13.8", path: "C:\\Users\\you\\.local\\bin\\uv.exe" } },
-      python: { ok: true, messageKey: "pythonOk", vars: { version: "3.12", path: "C:\\Users\\you\\AppData\\Roaming\\uv\\python\\cpython-3.12.11-windows-x86_64-none\\python.exe" } },
+      python: { ok: true, messageKey: "pythonOk", vars: { version: "3.12", path: "C:\\Users\\you\\AppData\\Local\\LocalLLMLab\\runtime\\python\\cpython-3.12.11-windows-x86_64-none\\python.exe" } },
       venv: { ok: true, messageKey: "venvOk", vars: { version: "3.12.11" } },
       torch: { ok: true, messageKey: "torchOk", vars: { version: torch.torchVersion, device: torch.deviceName }, torch },
       libs: { ok: true, messageKey: "libsOk", vars: { transformers: "5.23.0", peft: "0.21.3" } },

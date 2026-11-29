@@ -233,7 +233,8 @@ export class ManualSetup {
       outcome = guardLab(line, { cwd, venvPython: venvPython(dir), venvBin: path.dirname(venvPython(dir)), presets: MODELS, datasets: datasetIds(), platform: process.platform });
     } else {
       cwd = runtimeDir(dir);
-      fs.mkdirSync(cwd, { recursive: true });
+      // Puts back the folder and the two files the commands refer to, in case the folder was deleted meanwhile.
+      prepareFolder(dir);
       outcome = guard(line, { cwd, venvPython: venvPython(dir), uv: await findUserUv(), packages: allowedPackages(), platform: process.platform });
     }
     if (!outcome.ok) return { ok: false, reasonKey: outcome.reasonKey, detail: outcome.detail };
