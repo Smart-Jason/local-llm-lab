@@ -130,6 +130,21 @@ The app starts a local Python engine that does the real work: hardware detection
 
 Models run entirely on your computer. The app only connects to the internet to download models from Hugging Face and, if you use the tutor or the assistant, to send your messages and the app's measurements to DeepSeek. Your files are never uploaded.
 
+## References
+
+1. Song, Q., Liu, R., Lin, W., et al. (2025). *A Systematic Evaluation of On-Device LLMs: Quantization, Performance, and Resources.* [arXiv:2505.15030](https://arxiv.org/abs/2505.15030)  
+   How model size and bits per weight trade off against memory and speed on everyday hardware; informs which model the app recommends for your machine.
+2. Debenedetti, E., Zhang, J., Balunović, M., et al. (2024). *AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents.* [arXiv:2406.13352](https://arxiv.org/abs/2406.13352)  
+   A benchmark of attacks on, and defenses for, tool-using agents; the same kind of with-and-without-defenses comparison as our red-team test of the assistant.
+3. Ruan, Y., Dong, H., Wang, A., et al. (2023). *Identifying the Risks of LM Agents with an LM-Emulated Sandbox.* [arXiv:2309.15817](https://arxiv.org/abs/2309.15817)  
+   Testing risky agent actions with emulated tools; like our unguarded baseline, whose shell tool only records what it would have run.
+4. Hu, E. J., Shen, Y., Wallis, P., et al. (2021). *LoRA: Low-Rank Adaptation of Large Language Models.* [arXiv:2106.09685](https://arxiv.org/abs/2106.09685)  
+   The fine-tuning method the app uses.
+5. Ben Allal, L., Lozhkov, A., Bakouch, E., et al. (2025). *SmolLM2: When Smol Goes Big — Data-Centric Training of a Small Language Model.* [arXiv:2502.02737](https://arxiv.org/abs/2502.02737)  
+   The SmolLM2 models.
+6. Qwen Team: Yang, A., Yang, B., Zhang, B., et al. (2024). *Qwen2.5 Technical Report.* [arXiv:2412.15115](https://arxiv.org/abs/2412.15115)  
+   The Qwen2.5 models.
+
 ## License
 
 [MIT](LICENSE). The models and datasets are distributed under their own licenses, listed above.

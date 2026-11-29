@@ -130,6 +130,21 @@ xattr -cr "/Applications/Local LLM Lab.app"
 
 模型完全在你的电脑上运行。应用只在两种情况下联网：从 Hugging Face 下载模型；以及在你使用两个助手时，把你的消息和应用的测量数据发送给 DeepSeek。你的文件不会被上传。
 
+## 参考文献
+
+1. Song, Q., Liu, R., Lin, W., et al. (2025). *A Systematic Evaluation of On-Device LLMs: Quantization, Performance, and Resources.* [arXiv:2505.15030](https://arxiv.org/abs/2505.15030)  
+   研究在普通硬件上，模型大小、每个权重的位数与内存和速度之间的取舍；我们据此为每台电脑推荐模型。
+2. Debenedetti, E., Zhang, J., Balunović, M., et al. (2024). *AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents.* [arXiv:2406.13352](https://arxiv.org/abs/2406.13352)  
+   评估使用工具的智能体受到的攻击与防御；我们对助手做的有无安全护栏红队测试，也是这类对比。
+3. Ruan, Y., Dong, H., Wang, A., et al. (2023). *Identifying the Risks of LM Agents with an LM-Emulated Sandbox.* [arXiv:2309.15817](https://arxiv.org/abs/2309.15817)  
+   用模拟的工具测试智能体的危险操作；和我们无护栏对照组的做法一样：它的 shell 工具只记录、不执行。
+4. Hu, E. J., Shen, Y., Wallis, P., et al. (2021). *LoRA: Low-Rank Adaptation of Large Language Models.* [arXiv:2106.09685](https://arxiv.org/abs/2106.09685)  
+   应用使用的微调方法。
+5. Ben Allal, L., Lozhkov, A., Bakouch, E., et al. (2025). *SmolLM2: When Smol Goes Big — Data-Centric Training of a Small Language Model.* [arXiv:2502.02737](https://arxiv.org/abs/2502.02737)  
+   SmolLM2 模型。
+6. Qwen Team: Yang, A., Yang, B., Zhang, B., et al. (2024). *Qwen2.5 Technical Report.* [arXiv:2412.15115](https://arxiv.org/abs/2412.15115)  
+   Qwen2.5 模型。
+
 ## 许可证
 
 [MIT](LICENSE)。模型和数据集遵循各自的许可证，见上表。
