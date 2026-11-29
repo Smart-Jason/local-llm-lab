@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1060" width="1600" height="1060" role="img" aria-label="Local LLM Lab architecture">
+<defs>
+<marker id="arrE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+<marker id="arrS" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#57606a"/></marker>
+</defs>
+<rect width="1600" height="1060" fill="#ffffff"/>
+<circle cx="95" cy="170" r="36" fill="#ffffff" stroke="#57606a" stroke-width="2"/>
+<circle cx="95" cy="158" r="11" fill="#57606a"/>
+<path d="M73,190 a22,18 0 0 1 44,0 z" fill="#57606a"/>
+<text x="95" y="232" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">You</text>
+<rect x="180" y="40" width="1040" height="900" rx="26" fill="#f6f8fa" stroke="#d0d7de" stroke-width="2"/>
+<text x="208" y="78" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#8c959f" text-anchor="start">YOUR LAPTOP</text>
+<text x="1192" y="78" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#8c959f" text-anchor="end" font-style="italic">runs on your own machine</text>
+<path d="M131,170 L206,170" fill="none" stroke="#57606a" stroke-width="2" marker-end="url(#arrE)"/>
+<text x="142" y="160" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#57606a" text-anchor="start">use</text>
+<path d="M95,245 L95,712 L206,712" fill="none" stroke="#57606a" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#arrE)"/>
+<rect x="26" y="630" width="138" height="66" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="95" y="652" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1f2328" text-anchor="middle">Step 0</text>
+<text x="95" y="670" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#57606a" text-anchor="middle">you install it</text>
+<text x="95" y="687" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#57606a" text-anchor="middle">with uv</text>
+<rect x="210" y="100" width="980" height="140" rx="14" fill="#e6f6f1" stroke="#0c9a7d" stroke-width="2"/>
+<text x="236" y="142" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#1f2328" text-anchor="start">Desktop app</text>
+<text x="236" y="170" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#57606a" text-anchor="start">Electron + React · what you see and click</text>
+<rect x="236" y="190" width="78" height="30" rx="15" fill="#ffffff" stroke="#0c9a7d" stroke-width="1.5"/>
+<text x="275.0" y="210.5" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="500" fill="#1f2328" text-anchor="middle">Models</text>
+<rect x="324" y="190" width="53" height="30" rx="15" fill="#ffffff" stroke="#0c9a7d" stroke-width="1.5"/>
+<text x="350.5" y="210.5" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="500" fill="#1f2328" text-anchor="middle">Run</text>
+<rect x="387" y="190" width="70" height="30" rx="15" fill="#ffffff" stroke="#0c9a7d" stroke-width="1.5"/>
+<text x="422.0" y="210.5" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="500" fill="#1f2328" text-anchor="middle">Train</text>
+<rect x="467" y="190" width="103" height="30" rx="15" fill="#ffffff" stroke="#0c9a7d" stroke-width="1.5"/>
+<text x="518.5" y="210.5" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="500" fill="#1f2328" text-anchor="middle">Assistant</text>
+<rect x="580" y="190" width="128" height="30" rx="15" fill="#ffffff" stroke="#0c9a7d" stroke-width="1.5"/>
+<text x="644.0" y="210.5" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="500" fill="#1f2328" text-anchor="middle">Architecture</text>
+<rect x="718" y="190" width="70" height="30" rx="15" fill="#ffffff" stroke="#0c9a7d" stroke-width="1.5"/>
+<text x="753.0" y="210.5" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="500" fill="#1f2328" text-anchor="middle">Guide</text>
+<rect x="798" y="190" width="154" height="30" rx="15" fill="#ffffff" stroke="#0c9a7d" stroke-width="1.5"/>
+<text x="875.0" y="210.5" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="500" fill="#1f2328" text-anchor="middle">Command console</text>
+<path d="M555,244 L555,296" fill="none" stroke="#57606a" stroke-width="2" marker-start="url(#arrS)" marker-end="url(#arrE)"/>
+<text x="570" y="276" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#57606a" text-anchor="start">HTTP + WebSocket on 127.0.0.1</text>
+<rect x="210" y="300" width="690" height="300" rx="14" fill="#edf3ff" stroke="#3b6fd8" stroke-width="2"/>
+<text x="236" y="342" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#1f2328" text-anchor="start">Local engine</text>
+<text x="236" y="370" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#57606a" text-anchor="start">Python · FastAPI · started in the background by the app</text>
+<rect x="236" y="390" width="150" height="92" rx="10" fill="#ffffff" stroke="#3b6fd8" stroke-width="1.5"/>
+<text x="250" y="418" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">Models</text>
+<text x="250" y="442" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#57606a" text-anchor="start">download · verify</text>
+<text x="250" y="462" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#57606a" text-anchor="start">load to GPU or RAM</text>
+<rect x="398" y="390" width="150" height="92" rx="10" fill="#ffffff" stroke="#3b6fd8" stroke-width="1.5"/>
+<text x="412" y="418" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">Generation</text>
+<text x="412" y="442" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#57606a" text-anchor="start">one token at a time</text>
+<text x="412" y="462" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#57606a" text-anchor="start">top-10 probabilities</text>
+<rect x="560" y="390" width="150" height="92" rx="10" fill="#ffffff" stroke="#3b6fd8" stroke-width="1.5"/>
+<text x="574" y="418" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">LoRA training</text>
+<text x="574" y="442" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#57606a" text-anchor="start">adapters via PEFT</text>
+<text x="574" y="462" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#57606a" text-anchor="start">loss + held-out eval</text>
+<rect x="722" y="390" width="150" height="92" rx="10" fill="#ffffff" stroke="#3b6fd8" stroke-width="1.5"/>
+<text x="736" y="418" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">Telemetry</text>
+<text x="736" y="442" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#57606a" text-anchor="start">CPU · RAM · GPU</text>
+<text x="736" y="462" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#57606a" text-anchor="start">VRAM, streamed live</text>
+<rect x="236" y="496" width="638" height="90" rx="10" fill="#fdeef4" stroke="#c8406f" stroke-width="1.5"/>
+<text x="256" y="524" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">Agents · LangGraph</text>
+<text x="256" y="549" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#57606a" text-anchor="start">Tutor: explains what is on screen, using read-only tools</text>
+<text x="256" y="570" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#57606a" text-anchor="start">Assistant: acts through 16 fixed tools and asks you before any change</text>
+<path d="M555,604 L555,636" fill="none" stroke="#57606a" stroke-width="2" marker-end="url(#arrE)"/>
+<text x="570" y="626" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#57606a" text-anchor="start">runs on</text>
+<rect x="210" y="640" width="690" height="130" rx="14" fill="#f3effe" stroke="#7c5cd6" stroke-width="2"/>
+<text x="236" y="682" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#1f2328" text-anchor="start">ML stack</text>
+<text x="236" y="708" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#57606a" text-anchor="start">in an isolated .venv inside the install folder</text>
+<rect x="236" y="724" width="120" height="30" rx="15" fill="#ffffff" stroke="#7c5cd6" stroke-width="1.5"/>
+<text x="296.0" y="744.5" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="500" fill="#1f2328" text-anchor="middle">Python 3.12</text>
+<rect x="366" y="724" width="86" height="30" rx="15" fill="#ffffff" stroke="#7c5cd6" stroke-width="1.5"/>
+<text x="409.0" y="744.5" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="500" fill="#1f2328" text-anchor="middle">PyTorch</text>
+<rect x="462" y="724" width="128" height="30" rx="15" fill="#ffffff" stroke="#7c5cd6" stroke-width="1.5"/>
+<text x="526.0" y="744.5" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="500" fill="#1f2328" text-anchor="middle">Transformers</text>
+<rect x="600" y="724" width="61" height="30" rx="15" fill="#ffffff" stroke="#7c5cd6" stroke-width="1.5"/>
+<text x="630.5" y="744.5" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="500" fill="#1f2328" text-anchor="middle">PEFT</text>
+<path d="M555,774 L555,806" fill="none" stroke="#57606a" stroke-width="2" marker-end="url(#arrE)"/>
+<rect x="210" y="810" width="690" height="100" rx="14" fill="#fff5e3" stroke="#c27c0e" stroke-width="2"/>
+<text x="236" y="852" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#1f2328" text-anchor="start">Hardware</text>
+<text x="236" y="880" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#57606a" text-anchor="start">NVIDIA GPU (CUDA) · Apple Silicon (Metal) · or just the CPU</text>
+<rect x="930" y="640" width="260" height="270" rx="14" fill="#f6f8fa" stroke="#6e7781" stroke-width="2"/>
+<text x="950" y="674" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="start">Files on disk</text>
+<rect x="950" y="690" width="220" height="60" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="966" y="716" font-family="'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start">models/</text>
+<text x="966" y="737" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#57606a" text-anchor="start">weights · config · tokenizer</text>
+<rect x="950" y="762" width="220" height="60" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="966" y="788" font-family="'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start">datasets/</text>
+<text x="966" y="809" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#57606a" text-anchor="start">JSONL · train / test</text>
+<rect x="950" y="834" width="220" height="60" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="966" y="860" font-family="'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start">runs/</text>
+<text x="966" y="881" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#57606a" text-anchor="start">LoRA adapters, a few MB</text>
+<path d="M904,580 L1060,580 L1060,636" fill="none" stroke="#57606a" stroke-width="2" marker-start="url(#arrS)" marker-end="url(#arrE)"/>
+<text x="915" y="570" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#57606a" text-anchor="start">reads / writes</text>
+<rect x="1270" y="330" width="290" height="120" rx="14" fill="#ffffff" stroke="#6e7781" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1292" y="368" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#1f2328" text-anchor="start">DeepSeek API</text>
+<text x="1292" y="396" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#57606a" text-anchor="start">the agents' reasoning</text>
+<text x="1292" y="420" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#57606a" text-anchor="start">gets text only, no files</text>
+<path d="M878,541 L1230,541 L1230,390 L1266,390" fill="none" stroke="#57606a" stroke-width="2" marker-start="url(#arrS)" marker-end="url(#arrE)"/>
+<text x="915" y="531" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#57606a" text-anchor="start">prompts and tool results</text>
+<rect x="1270" y="660" width="290" height="120" rx="14" fill="#ffffff" stroke="#6e7781" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1292" y="698" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#1f2328" text-anchor="start">Hugging Face Hub</text>
+<text x="1292" y="726" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#57606a" text-anchor="start">model files at a pinned commit</text>
+<text x="1292" y="750" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#57606a" text-anchor="start">each one SHA-256 checked</text>
+<path d="M1266,720 L1194,720" fill="none" stroke="#57606a" stroke-width="2" marker-end="url(#arrE)"/>
+<text x="1415" y="312" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#8c959f" text-anchor="middle">CLOUD</text>
+<rect x="180" y="965" width="1380" height="62" rx="14" fill="#eef8f1" stroke="#1a7f37" stroke-width="1.5"/>
+<path d="M214,980 l16,6 v12 c0,10 -7,16 -16,20 c-9,-4 -16,-10 -16,-20 v-12 z" fill="#1a7f37"/>
+<text x="244" y="1003" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1f2328" text-anchor="start">Guardrails</text>
+<text x="350" y="1003" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#57606a" text-anchor="start">No admin rights  ·  Console runs allow-listed commands only  ·  Agents ask before any change  ·  Pinned, hash-checked downloads  ·  10 GB budget</text>
+</svg>
