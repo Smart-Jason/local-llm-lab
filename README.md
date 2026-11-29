@@ -103,7 +103,7 @@ The tutor and the assistant run on the DeepSeek API. Create a key at [platform.d
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.png">
-  <img src="assets/architecture.png" alt="Architecture: the desktop app talks to a local Python engine on 127.0.0.1, which runs PyTorch on your hardware, reads and writes model files, and hosts the LangGraph agents that call the DeepSeek API">
+  <img src="assets/architecture.png" alt="Architecture: the desktop app talks to a local Python engine on the same computer, which runs PyTorch on your hardware, reads and writes model files, and hosts the LangGraph agents that call the DeepSeek API">
 </picture>
 
 The app starts a local Python engine that does the real work: hardware detection, downloading and loading models, generation, LoRA training and live telemetry. The two agents are LangGraph graphs that can only act through a fixed set of tools, and any tool that changes your computer pauses for your approval.

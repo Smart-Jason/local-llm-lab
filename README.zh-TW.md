@@ -103,7 +103,7 @@ xattr -cr "/Applications/Local LLM Lab.app"
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.png">
-  <img src="assets/architecture.png" alt="架構圖：桌面應用程式透過 127.0.0.1 與本機 Python 引擎溝通；引擎在你的硬體上執行 PyTorch、讀寫模型檔案，並執行呼叫 DeepSeek API 的 LangGraph 智慧代理">
+  <img src="assets/architecture.png" alt="架構圖：桌面應用程式與同一台電腦上的本機 Python 引擎溝通；引擎在你的硬體上執行 PyTorch、讀寫模型檔案，並執行呼叫 DeepSeek API 的 LangGraph 智慧代理">
 </picture>
 
 應用程式會啟動一個本地 Python 引擎，由它完成實際的工作：偵測硬體、下載與載入模型、產生文字、LoRA 訓練以及即時監控。兩個助手是以 LangGraph 建構的，只能透過一組固定的工具執行操作；任何會變更你電腦的工具，都會先暫停並等待你的確認。

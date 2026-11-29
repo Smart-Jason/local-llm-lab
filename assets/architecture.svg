@@ -36,7 +36,7 @@
 <rect x="798" y="190" width="154" height="30" rx="15" fill="#ffffff" stroke="#0c9a7d" stroke-width="1.5"/>
 <text x="875.0" y="210.5" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" font-weight="500" fill="#1f2328" text-anchor="middle">Command console</text>
 <path d="M555,244 L555,296" fill="none" stroke="#57606a" stroke-width="2" marker-start="url(#arrS)" marker-end="url(#arrE)"/>
-<text x="570" y="276" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#57606a" text-anchor="start">HTTP + WebSocket on 127.0.0.1</text>
+<text x="570" y="276" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#57606a" text-anchor="start">HTTP + WebSocket, only within this computer</text>
 <rect x="210" y="300" width="690" height="300" rx="14" fill="#edf3ff" stroke="#3b6fd8" stroke-width="2"/>
 <text x="236" y="342" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#1f2328" text-anchor="start">Local engine</text>
 <text x="236" y="370" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#57606a" text-anchor="start">Python · FastAPI · started in the background by the app</text>
