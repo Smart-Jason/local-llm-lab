@@ -11,7 +11,7 @@
   <link rel="icon" href="logo-dark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -25,7 +25,7 @@
         Local LLM Lab
       </a>
       <nav class="nav-links" aria-label="Sections">
-        <a href="#features">Features</a>
+        <a href="#inside">Inside</a>
         <a href="#agent">Agent</a>
         <a href="#how">How it works</a>
         <a href="#download">Download</a>
@@ -39,85 +39,97 @@
 
   <main id="top">
     <section class="hero">
-      <div class="wrap">
-        <p class="eyebrow"><span class="dot"></span> Open source · Windows, macOS and Linux</p>
-        <h1>See inside a language model while it runs and trains on your laptop.</h1>
-        <p class="lead">Local LLM Lab is a desktop app for learning how language models work by running one yourself. Set it up step by step, watch it choose each word, fine-tune it in minutes, and let an AI assistant plan the steps for you. It always asks before it acts.</p>
-        <div class="cta">
-          <a class="btn btn-primary" href="demo/">Try the interactive demo <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" id="dl-main" href="#download">Download the app</a>
+      <div class="wrap hero-inner">
+        <div class="hero-text">
+          <p class="eyebrow"><span class="dot"></span> Open source · Windows, macOS and Linux</p>
+          <h1>See inside a language model <em>while it thinks.</em></h1>
+          <p class="lead">Local LLM Lab runs a small language model on your own laptop and shows you what it is doing: every word it considers, every step of training, every part of the stack. Set it up by hand, or let an AI assistant plan the steps. It always asks before it acts.</p>
+          <div class="cta">
+            <a class="btn btn-primary" href="demo/">Try the interactive demo <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" id="dl-main" href="#download">Download the app</a>
+          </div>
+          <p class="cta-note">The demo runs in your browser with simulated results. The app runs a real model on your computer.</p>
         </div>
-        <p class="cta-note">The demo runs in your browser with simulated results. The app runs a real model on your own computer.</p>
-        <figure class="window hero-shot">
-          <div class="window-bar"><span></span><span></span><span></span></div>
-          <img src="assets/screenshots/inference-lab.png" alt="The Inference lab: every word in the model's answer can be clicked to see the ten words it considered and how likely each was" width="2160" height="1350">
+
+        <figure class="tokens" aria-label="A real answer from SmolLM2 135M, with the words it considered">
+          <div class="tk-head">
+            <span class="live"></span>
+            <span class="tk-model">SmolLM2 135M</span>
+            <span class="tk-meta">recorded on a laptop GPU · temperature 0</span>
+          </div>
+          <p class="tk-prompt"><span class="who">You</span> Explain what a GPU does in one sentence.</p>
+          <p class="tk-answer" id="tk-answer" aria-live="off"></p>
+          <div class="tk-cands">
+            <div class="tk-cands-head"><span id="tk-label">Next word</span><span class="tk-hint">hover any word</span></div>
+            <ol id="tk-list"></ol>
+          </div>
         </figure>
       </div>
     </section>
 
-    <section id="features" class="section">
+    <section id="inside" class="section">
       <div class="wrap">
-        <p class="kicker">What you can do</p>
-        <h2>Run it, train it, and understand why it works.</h2>
-        <div class="grid grid-3">
-          <article class="card">
-            <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 17l6-6-6-6M12 19h8"/></svg></div>
-            <h3>Set it up yourself</h3>
-            <p>Install each part by hand, one command at a time: uv, Python, an isolated environment, PyTorch for your hardware and the libraries. The app explains every command, blocks anything unsafe and checks the result.</p>
-          </article>
-          <article class="card">
-            <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/></svg></div>
-            <h3>See every token</h3>
-            <p>Click any word in an answer to see the ten words the model considered and how likely each one was. Change the temperature and watch the choice shift.</p>
-          </article>
-          <article class="card">
-            <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg></div>
-            <h3>Fine-tune with LoRA</h3>
-            <p>Teach a model a new style in a couple of minutes. Follow the loss curve live, then compare the same questions answered before and after.</p>
-          </article>
-          <article class="card">
-            <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-4 3 2 4-5"/></svg></div>
-            <h3>Live dashboard</h3>
-            <p>CPU, RAM, GPU and graphics memory over time, plus tokens per second and time per training step, all measured on your own machine.</p>
-          </article>
-          <article class="card">
-            <div class="icon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="5" rx="1"/><rect x="4" y="10" width="16" height="5" rx="1"/><rect x="4" y="17" width="16" height="4" rx="1"/></svg></div>
-            <h3>See how it fits together</h3>
-            <p>An Architecture page maps every layer from your GPU up to the window, with the real versions and folders, and shows the path one request takes.</p>
-          </article>
-          <article class="card">
-            <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M7 10.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-5.5"/></svg></div>
-            <h3>Learn as you go</h3>
-            <p>A tutor explains what is on screen using your own measurements. Concepts unlock as you use the app. English, Simplified and Traditional Chinese.</p>
-          </article>
-        </div>
+        <p class="kicker">Inside the app</p>
+        <h2>Three ways to look under the hood.</h2>
+
+        <article class="show">
+          <div class="show-text">
+            <span class="show-num">01</span>
+            <h3>Watch it think</h3>
+            <p>Every answer is built one token at a time. Click any word to see the ten the model considered and how likely each was, change the temperature and watch the odds shift, and see the exact prompt the model reads.</p>
+            <ul class="facts-list">
+              <li><b>Top-10</b> candidates for every token</li>
+              <li><b>Live</b> CPU, RAM, GPU and VRAM while it runs</li>
+              <li><b>Speed</b> measured on your own machine</li>
+            </ul>
+          </div>
+          <figure class="window">
+            <div class="window-bar"><span></span><span></span><span></span></div>
+            <img src="assets/screenshots/inference-lab.png" alt="The Inference lab: the word 'processor' is selected, with the ten words the model considered and their probabilities" width="2160" height="1350" loading="lazy">
+          </figure>
+        </article>
+
+        <article class="show flip">
+          <div class="show-text">
+            <span class="show-num">02</span>
+            <h3>Teach it a new style</h3>
+            <p>Fine-tune with LoRA in a few minutes, even on a laptop. Only a small add-on is trained and the original model file never changes. Follow the loss live, then ask the same question with the add-on off and on.</p>
+            <div class="before-after">
+              <div><span>Before</span>The night shift men rate extra pay.</div>
+              <div class="after"><span>After 100 steps</span>Extra pay, the night shift men rate. Hrmmm.</div>
+            </div>
+            <p class="small">921,600 of 135 million parameters trained (0.68%). Test perplexity 10.5 → 2.5.</p>
+          </div>
+          <figure class="window">
+            <div class="window-bar"><span></span><span></span><span></span></div>
+            <img src="assets/screenshots/training.png" alt="Training SmolLM2 on Yoda's word order: the loss curve falls, and the same test sentence is answered every 20 steps" width="2160" height="1350" loading="lazy">
+          </figure>
+        </article>
+
+        <article class="show">
+          <div class="show-text">
+            <span class="show-num">03</span>
+            <h3>Build the stack yourself</h3>
+            <p>Most AI tools hide their setup behind an installer. Here you can type each command and see what it does: uv, Python, an isolated environment, the PyTorch build for your hardware, the libraries. The app writes the command for your machine, refuses anything outside the lesson, and checks what is really installed before the next step opens.</p>
+            <ul class="facts-list">
+              <li><b>No admin</b> rights, nothing outside one folder</li>
+              <li><b>Architecture page</b> with your real versions and folders</li>
+              <li><b>One click</b> instead, if you prefer</li>
+            </ul>
+            <a class="link" href="demo/?start=setup">Try the setup in the demo →</a>
+          </div>
+          <figure class="window">
+            <div class="window-bar"><span></span><span></span><span></span></div>
+            <img src="assets/screenshots/setup.png" alt="Step 0: installing PyTorch by typing the command into the app's console, with the app's check confirming it works on the GPU" width="2160" height="1350" loading="lazy">
+          </figure>
+        </article>
       </div>
     </section>
 
-    <section class="section split">
-      <div class="wrap split-inner">
-        <div class="split-text">
-          <p class="kicker">Hands-on setup</p>
-          <h2>Build the stack yourself, one piece at a time.</h2>
-          <p>Most AI tools hide their setup behind an installer. Here you can type each command and see what it does. The app writes the right command for your hardware and runs only what belongs to the lesson. Then it checks what is actually installed before the next step opens.</p>
-          <ul class="ticks">
-            <li>No administrator rights, and nothing outside one folder</li>
-            <li>Commands outside the lesson are refused, with the reason</li>
-            <li>Prefer it done for you? One-click setup is still there</li>
-          </ul>
-          <a class="link" href="demo/?start=setup">Try the setup in the demo →</a>
-        </div>
-        <figure class="window">
-          <div class="window-bar"><span></span><span></span><span></span></div>
-          <img src="assets/screenshots/setup.png" alt="Step 0: installing PyTorch by typing the command into the app's console, with the app's check confirming it works on the GPU" width="2160" height="1350" loading="lazy">
-        </figure>
-      </div>
-    </section>
-
-    <section id="agent" class="section">
+    <section id="agent" class="section band">
       <div class="wrap">
         <p class="kicker">Agentic design</p>
-        <h2>An assistant that plans, acts, and asks first.</h2>
+        <h2>An assistant that plans, acts, <em>and asks first.</em></h2>
         <p class="sub">Tell the assistant a goal. It breaks the goal into steps and works through them with the app's own tools, checking the result of each before it decides the next. It can only act through 16 fixed tools, and it stops for your approval before anything that changes your computer.</p>
         <div class="agent">
           <ol class="loop">
@@ -127,7 +139,7 @@
             <li><b>Guardrails check every call</b><span>Only preset models from fixed sources, a 10 GB disk budget, no shell and no admin rights. Enforced in code, not just in the prompt.</span></li>
             <li><b>You approve changes</b><span>Downloading, loading and training pause until you click Approve. Every call goes into a log you can read.</span></li>
           </ol>
-          <div class="chat" aria-label="A recorded run of the assistant">
+          <div class="chat" id="chat" aria-label="A recorded run of the assistant">
             <div class="msg user">Set up the best model for my laptop and measure its speed.</div>
             <div class="msg bot">I'll check the hardware first, then go through download, verify, load and benchmark one step at a time.</div>
             <div class="tools">
@@ -176,7 +188,7 @@
     <section id="how" class="section">
       <div class="wrap">
         <p class="kicker">How it works</p>
-        <h2>Everything runs on your laptop. Only the agent's reasoning uses the cloud.</h2>
+        <h2>Everything runs on your laptop. <em>Only the agent's reasoning uses the cloud.</em></h2>
         <figure class="diagram">
           <picture>
             <source srcset="assets/architecture-dark.png" media="(prefers-color-scheme: dark)">
@@ -203,6 +215,7 @@
           <div class="paper-body">
             <p>The paper measures models from 0.5B to 14B parameters on everyday hardware. It finds that memory and power grow roughly in line with the bits used per weight, and that heavily quantized large models often beat small full-precision ones.</p>
             <p>We use the first finding directly: the app shows bytes per parameter and real memory use, and recommends a model from your memory and hardware. We chose small full-precision models anyway, because the goal is learning. They can be fine-tuned with LoRA as they are, and every probability can be shown exactly. Quantized models are on our list for what's next.</p>
+            <p class="small">More references, including AgentDojo and ToolEmu on evaluating agent safety, are in the <a href="https://github.com/Smart-Jason/local-llm-lab#references">README</a>.</p>
           </div>
         </div>
       </div>
@@ -236,17 +249,6 @@
     </div>
   </footer>
 
-  <script>
-    // Point the main download button at this visitor's system.
-    (function () {
-      var ua = navigator.userAgent, os = /Windows/i.test(ua) ? "win" : /Mac/i.test(ua) ? "mac" : /Linux/i.test(ua) && !/Android/i.test(ua) ? "linux" : null;
-      if (!os) return;
-      var card = document.querySelector('.dl[data-os="' + os + '"]'), btn = document.getElementById("dl-main");
-      if (!card || !btn) return;
-      btn.href = card.href;
-      btn.textContent = "Download for " + card.querySelector(".dl-os").textContent;
-      card.classList.add("dl-you");
-    })();
-  </script>
+  <script src="site.js"></script>
 </body>
 </html>

@@ -175,10 +175,15 @@ export async function startTraining(cfg: TrainConfig): Promise<TrainRun> {
   const samples = yoda
     ? ["The night shift men rate extra pay.", "The night shift men rate extra pay, they rate.", "Extra pay, the night shift men rate, they do.", "Extra pay, the night shift men rate.", "Extra pay, the night shift men rate. Hrmmm.", "Extra pay, the night shift men rate. Hrmmm."]
     : ["到了姚苌之死，其子姚兴继位之后，又曾遣人敦请。", "及姚苌薨，兴继位，又遣使敦请。", "及姚苌薨，其子兴继位，又遣使敦请。", "及姚苌薨，其子兴继之，又遣使敦请。", "及苌卒，子兴继之，复遣敦请。", "及苌卒，子兴袭位，复遣敦请。"];
+  const modelId = (loaded ?? "qwen2.5-0.5b") as ModelId;
+  // LoRA on q, k, v and o in every layer: two thin matrices per projection, rank r each.
+  const a = ARCH[modelId];
+  const kvDim = (a.hidden / a.heads) * a.kv;
+  const trainable = cfg.rank * (6 * a.hidden + 2 * kvDim) * a.layers;
   run = {
-    id: "demo-run", modelId: (loaded ?? "qwen2.5-0.5b") as ModelId, config: cfg, status: "preparing", phase: "tokenizing", steps: [], stepCount: 0,
+    id: "demo-run", modelId, config: cfg, status: "preparing", phase: "tokenizing", steps: [], stepCount: 0,
     evals: [], samples: [], samplePrompt: ds.examples[0].prompt, sampleReference: ds.examples[0].response,
-    trainableParams: 1081344, totalParams: 495114112, adapterBytes: 0, adapterPath: "", trainRows: ds.trainRows, device: mockSystem.kind, error: null, started: Date.now() / 1000, finished: null,
+    trainableParams: trainable, totalParams: a.params + trainable, adapterBytes: 0, adapterPath: "", trainRows: ds.trainRows, device: mockSystem.kind, error: null, started: Date.now() / 1000, finished: null,
   };
   const r = run;
   (async () => {
