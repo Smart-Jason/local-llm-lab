@@ -1,7 +1,7 @@
 {
   "name": "local-llm-lab",
   "productName": "Local LLM Lab",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "See inside a language model while it runs and trains on your laptop.",
   "private": true,
   "main": "dist-electron/main.js",
