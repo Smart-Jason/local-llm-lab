@@ -74,7 +74,7 @@ Local LLM Lab 是一款桌面应用，让你通过亲手运行一个语言模型
 
 | 系统 | 安装包 | 首次打开 |
 |---|---|---|
-| Windows 10 / 11（x64） | [LocalLLMLab-win-x64.exe](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-win-x64.exe) | 如果出现"Windows 已保护你的电脑"，选择 **更多信息 → 仍要运行**。 |
+| Windows 10 / 11（x64） | [LocalLLMLab-win-x64.exe](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-win-x64.exe) | 如果出现"Windows 已保护你的电脑"，选择 **更多信息 → 仍要运行**。出现这个提示是因为安装包还没有代码签名，Windows 不认识发布者。 |
 | macOS 14+（Apple 芯片） | [LocalLLMLab-mac-arm64.dmg](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-mac-arm64.dmg) | 把应用拖到"应用程序"文件夹。如果 macOS 阻止打开，前往 **系统设置 → 隐私与安全性**，点击 **仍要打开**。 |
 | Linux（x64） | [LocalLLMLab-linux-x86_64.AppImage](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-linux-x86_64.AppImage) | 给文件加上可执行权限，然后打开。 |
 

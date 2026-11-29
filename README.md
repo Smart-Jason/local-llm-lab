@@ -74,7 +74,7 @@ Local LLM Lab is a desktop app for understanding language models by actually run
 
 | System | Installer | First launch |
 |---|---|---|
-| Windows 10 / 11 (x64) | [LocalLLMLab-win-x64.exe](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-win-x64.exe) | If "Windows protected your PC" appears, select **More info → Run anyway**. |
+| Windows 10 / 11 (x64) | [LocalLLMLab-win-x64.exe](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-win-x64.exe) | If "Windows protected your PC" appears, select **More info → Run anyway**. Windows shows this because the installer isn't code-signed yet, so it doesn't recognize the publisher. |
 | macOS 14+ (Apple Silicon) | [LocalLLMLab-mac-arm64.dmg](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-mac-arm64.dmg) | Drag the app into Applications. If macOS blocks it, open **System Settings → Privacy & Security** and select **Open Anyway**. |
 | Linux (x64) | [LocalLLMLab-linux-x86_64.AppImage](https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-linux-x86_64.AppImage) | Mark the file as executable, then open it. |
 
