@@ -7,6 +7,7 @@ import { Bot, ScrollText, ShieldAlert, ShieldCheck } from "lucide-react";
 import type { AgentMode } from "@/lib/agent";
 import { AgentChat } from "@/components/AgentChat";
 import { Segmented } from "@/components/ui";
+import { HOSTED } from "@/lib/hosted";
 
 interface Audit {
   time: number;
@@ -49,7 +50,7 @@ export default function Assistant({ backendUrl, onOpenSettings }: { backendUrl: 
         <Bot size={16} className="text-accent" aria-hidden />
         <h1 className="text-[15px] font-semibold">{t("agent.title")}</h1>
         <span className="truncate text-xs text-ink-3">{t("agent.subtitle")}</span>
-        <div className="ml-auto">
+        <div className="ml-auto" hidden={HOSTED}>
           <Segmented<AgentMode>
             size="sm"
             value={mode}

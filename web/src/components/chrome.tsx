@@ -1,12 +1,13 @@
 // Window chrome drawn by the app: title bar and status bar.
 import type { ReactNode } from "react";
 import { bridge } from "@/lib/bridge";
+import { WEB } from "@/lib/hosted";
 import { Logo } from "./ui";
 
 /** Space reserved for the OS window buttons (macOS: traffic lights on the left; Windows/Linux: overlay on the right). */
 const reserve = {
   left: bridge.platform === "darwin" ? 80 : 12,
-  right: bridge.platform === "win32" || bridge.platform === "linux" ? 144 : 12,
+  right: bridge.platform === "win32" || bridge.platform === "linux" || (bridge.platform === "web" && !WEB) ? 144 : 12,
 };
 
 export function TitleBar({ title, center, right }: { title: ReactNode; center?: ReactNode; right?: ReactNode }) {
@@ -16,7 +17,7 @@ export function TitleBar({ title, center, right }: { title: ReactNode; center?: 
       <div className="min-w-0 truncate text-xs font-semibold text-ink-2">{title}</div>
       {center && <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">{center}</div>}
       <div className="ml-auto flex items-center gap-1">{right}</div>
-      {bridge.platform === "web" && <FakeWindowButtons />}
+      {bridge.platform === "web" && !WEB && <FakeWindowButtons />}
     </div>
   );
 }

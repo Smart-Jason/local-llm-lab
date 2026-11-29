@@ -25,6 +25,10 @@
   <a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-linux-x86_64.AppImage"><b>Linux</b></a>
 </p>
 
+<p align="center">
+  <a href="https://smart-jason.github.io/local-llm-lab/demo/">在瀏覽器裡試用互動展示</a> · <a href="https://smart-jason.github.io/local-llm-lab/">專案網站</a>
+</p>
+
 ![推論實驗室：回答中的每個 token 都可以查看](assets/screenshots/inference-lab.png)
 
 Local LLM Lab 是一款桌面應用程式，讓你透過親手執行一個語言模型來理解它的運作方式。選擇適合你硬體的模型，看它如何選出每一個詞，幾分鐘內完成一次微調，同時即時看到 CPU、GPU 與記憶體的變化。所有運算都在你自己的電腦上完成。

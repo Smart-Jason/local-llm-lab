@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 
 
@@ -20,6 +21,11 @@ PRESETS: dict[str, ModelPreset] = {
         ModelPreset("qwen2.5-1.5b", "Qwen/Qwen2.5-1.5B-Instruct", "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"),
     ]
 }
+
+# The online demo offers only the small models (see hosted.py).
+if os.environ.get("LLL_HOSTED") == "1":
+    _keep = [m.strip() for m in os.environ.get("LLL_HOSTED_MODELS", "smollm2-135m,qwen2.5-0.5b").split(",") if m.strip()]
+    PRESETS = {k: v for k, v in PRESETS.items() if k in _keep}
 
 # Only the files needed to run the model. Skips duplicate weight formats (e.g. .bin, .gguf, ONNX).
 ALLOW_PATTERNS = ["*.json", "*.safetensors", "*.txt", "*.model", "*.tiktoken", "*.jinja"]

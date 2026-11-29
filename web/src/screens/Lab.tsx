@@ -6,6 +6,7 @@ import type { Language, Settings } from "@shared/types";
 import { MODELS, type ModelId } from "@shared/presets";
 import { listModels, useTelemetry } from "@/lib/api";
 import { bridge } from "@/lib/bridge";
+import { DEMO, DESKTOP_DOWNLOAD, WEB } from "@/lib/hosted";
 import { formatGB } from "@/lib/format";
 import { setTheme, useTheme } from "@/lib/theme";
 import { StatusBar, StatusItem, TitleBar } from "@/components/chrome";
@@ -71,6 +72,22 @@ export default function Lab({ backendUrl, settings }: { backendUrl: string; sett
     <div className="flex h-full flex-col">
       <TitleBar
         title={t("app.name")}
+        right={
+          WEB ? (
+            <div className="no-drag flex items-center gap-2">
+              {DEMO && (
+                <button onClick={restartDemo} className="h-6 rounded-md px-2 text-xs text-ink-3 hover:bg-hover hover:text-ink">
+                  {t("demo.restart")}
+                </button>
+              )}
+              <a href={DESKTOP_DOWNLOAD} target="_blank" rel="noreferrer" title={t(DEMO ? "demo.note" : "hosted.note")} className="flex h-6 items-center gap-1.5 rounded-md border border-accent/50 bg-accent-soft px-2.5 text-xs text-accent-soft-ink hover:border-accent">
+                <span className="font-semibold">{t(DEMO ? "demo.badge" : "hosted.badge")}</span>
+                <span className="text-ink-3">·</span>
+                {t("hosted.getApp")}
+              </a>
+            </div>
+          ) : undefined
+        }
         center={
           loadedModel ? (
             <button onClick={() => openRun(loadedModel.id)} className="no-drag flex h-6 items-center gap-2 rounded-md border border-line bg-content px-2.5 text-xs hover:border-line-strong">
@@ -165,7 +182,7 @@ export default function Lab({ backendUrl, settings }: { backendUrl: string; sett
           </>
         )}
         <span className="ml-auto" />
-        {settings.installDir && (
+        {settings.installDir && !WEB && (
           <StatusItem title={settings.installDir} onClick={() => bridge.openPath(settings.installDir!)}>
             <FolderOpen size={11} aria-hidden /> {t("home.disk")}
           </StatusItem>
@@ -211,4 +228,14 @@ function LanguageMenu() {
       )}
     </div>
   );
+}
+
+/** Interactive demo: forget everything simulated so far and start again. */
+function restartDemo() {
+  try {
+    localStorage.clear();
+  } catch {
+    /* nothing stored */
+  }
+  location.reload();
 }

@@ -6,6 +6,7 @@ import { bridge } from "@/lib/bridge";
 import { useAgentStatus } from "@/lib/agent";
 import { setTheme, useTheme } from "@/lib/theme";
 import { Button, Section, Segmented } from "@/components/ui";
+import { WEB } from "@/lib/hosted";
 
 export const LANGUAGES: { id: Language; label: string; code: string }[] = [
   { id: "en", label: "English", code: "EN" },
@@ -59,8 +60,10 @@ export default function SettingsPage({ installDir, hasApiKey, backendUrl }: { in
             <p className="border-t border-line px-3 py-2 text-xs text-ink-3">{t("settings.languageHint")}</p>
           </Section>
 
-          <ApiKeySection initial={hasApiKey} backendUrl={backendUrl} />
+          {/* The online demo uses its own key and folder; neither is yours to change. */}
+          {!WEB && <ApiKeySection initial={hasApiKey} backendUrl={backendUrl} />}
 
+          {!WEB && (
           <Section title={t("settings.storage")}>
             <Row label={t("home.disk")} hint={t("settings.storageHint")}>
               <Button size="sm" onClick={() => installDir && bridge.openPath(installDir)} disabled={!installDir}>
@@ -69,6 +72,7 @@ export default function SettingsPage({ installDir, hasApiKey, backendUrl }: { in
             </Row>
             {installDir && <div className="selectable border-t border-line px-3 py-2 font-mono text-[11px] text-ink-2">{installDir}</div>}
           </Section>
+          )}
 
           <Section title={t("settings.about")}>
             <Row label={t("app.name")} hint={t("app.tagline")}>

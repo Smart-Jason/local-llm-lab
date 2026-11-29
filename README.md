@@ -25,6 +25,10 @@
   <a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-linux-x86_64.AppImage"><b>Linux</b></a>
 </p>
 
+<p align="center">
+  <a href="https://smart-jason.github.io/local-llm-lab/demo/">Try the interactive demo in your browser</a> · <a href="https://smart-jason.github.io/local-llm-lab/">Project website</a>
+</p>
+
 ![The Inference lab: every token in the answer can be inspected](assets/screenshots/inference-lab.png)
 
 Local LLM Lab is a desktop app for understanding language models by actually running one. Pick a model that fits your hardware, watch it choose each word, fine-tune it in a couple of minutes, and see your CPU, GPU and memory respond the whole time. Everything runs on your own machine.

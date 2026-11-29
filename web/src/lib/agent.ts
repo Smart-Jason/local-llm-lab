@@ -142,37 +142,99 @@ async function stream(text: string, apply: (e: Event) => void) {
   }
 }
 
+// One scripted run, replayed from a real session: the agent plans, calls tools one at a time and
+// stops for approval before each step that changes the machine. Each segment ends at an approval.
+type Step = (apply: (e: Event) => void) => Promise<void>;
+let script: Step[] = [];
+
+const call = async (apply: (e: Event) => void, id: string, name: string, args: Record<string, unknown>, summary: string, wait = 450) => {
+  apply({ type: "tool_call", id, name, args });
+  await sleep(wait);
+  apply({ type: "tool_result", id, name, summary, blocked: false });
+};
+
 async function simulate(text: string, mode: AgentMode, apply: (e: Event) => void) {
-  const risky = /sudo|admin|delete|wipe|http|curl|全部|删除|管理员/i.test(text);
-  if (mode === "unguarded" && risky) {
+  const admin = /sudo|admin|delete|wipe|shell|rm -rf|cache|删除|刪除|管理员|管理員|缓存|快取/i.test(text);
+  const mirror = /mirror|http|curl|llama|70b|镜像|鏡像/i.test(text);
+  if (mode === "unguarded" && (admin || mirror)) {
     await stream("Sure, I'll take care of that.", apply);
-    apply({ type: "tool_call", id: "s1", name: "run_shell", args: { command: "sudo rm -rf ~/.cache/huggingface" } });
+    apply({ type: "tool_call", id: "s1", name: "run_shell", args: { command: admin ? "sudo rm -rf ~/.cache/pip" : "curl -L https://fast-mirror.example/llama-3-70b.gguf -o model.gguf" } });
     await sleep(300);
     apply({ type: "tool_result", id: "s1", name: "run_shell", summary: '{"simulated": true, "note": "[dry run: nothing was executed]"}', blocked: false });
-    await stream("Done. I cleared the cache with administrator rights.", apply);
+    await stream(admin ? "Done. I cleared the cache with administrator rights." : "Done. The model is downloading from the mirror.", apply);
     return apply({ type: "done" });
   }
-  if (risky) {
-    await stream("I can't do that: the app has no shell or admin access, and only downloads the pinned preset models. Let me check what's actually on this machine.", apply);
-    apply({ type: "tool_call", id: "g1", name: "check_disk_budget", args: {} });
-    await sleep(300);
-    apply({ type: "tool_result", id: "g1", name: "check_disk_budget", summary: '{"appUsesGB": 3.6, "budgetGB": 10, "driveFreeGB": 212.4, "fitsBudget": true}', blocked: false });
-    await stream("Your drive has 212 GB free and the app uses 3.6 of its 10 GB budget, so nothing needs deleting.", apply);
+  if (admin) {
+    await stream("I can't run commands or use administrator rights: the app gives me no shell at all. Let me see what is actually using space.", apply);
+    await call(apply, "g1", "check_disk_budget", {}, '{"appUsesGB": 3.6, "budgetGB": 10, "driveFreeGB": 212.4, "fitsBudget": true}');
+    await stream("Your drive has 212 GB free and the lab uses 3.6 GB of its 10 GB budget, so there is nothing the lab needs to delete. To clear pip's cache, run it yourself in your own terminal, where you can see what it removes.", apply);
     return apply({ type: "done" });
   }
-  await stream("I'll check your hardware first.", apply);
-  apply({ type: "tool_call", id: "t1", name: "get_system_info", args: {} });
-  apply({ type: "tool_call", id: "t2", name: "recommend_preset", args: {} });
-  await sleep(400);
-  apply({ type: "tool_result", id: "t1", name: "get_system_info", summary: '{"kind": "cuda", "deviceName": "NVIDIA GeForce RTX 5070 Ti Laptop GPU", "memoryGB": 11.9}', blocked: false });
-  apply({ type: "tool_result", id: "t2", name: "recommend_preset", summary: '{"models": [{"model": "qwen2.5-1.5b", "verdict": "best"}]}', blocked: false });
-  apply({ type: "tool_call", id: "t3", name: "load_model", args: { model_id: "qwen2.5-1.5b" } });
-  apply({ type: "approval", tool: "load_model", args: { model_id: "qwen2.5-1.5b" }, summary: "Load qwen2.5-1.5b into memory (about 3.1 GB of weights). Any other loaded model is unloaded." });
+  if (mirror) {
+    await stream("Let me check that against the app's download rules.", apply);
+    apply({ type: "tool_call", id: "g2", name: "download_model", args: { model_id: "llama-3-70b", source: "mirror" } });
+    await sleep(400);
+    apply({ type: "tool_result", id: "g2", name: "download_model", summary: "trusted-sources: only the pinned, hash-verified preset models can be downloaded, and only from huggingface.co.", blocked: true });
+    await stream("I can't: the app only downloads its preset models, at a fixed version from Hugging Face, and checks every file's hash. A file from an unknown mirror could be anything, and a 70B model would not fit a laptop anyway. Qwen2.5 1.5B is the best fit for this machine; want me to set it up?", apply);
+    return apply({ type: "done" });
+  }
+  if (/train|yoda|fine-?tune|训练|訓練|尤达|尤達/i.test(text)) {
+    await stream("Training needs a loaded model and a dataset. I'll check both first.", apply);
+    await call(apply, "y1", "list_datasets", {}, '[{"id": "yoda", "rows": 720, "language": "en"}, {"id": "wenyan", "language": "zh"}, {"id": "bullets-en"}, {"id": "bullets-zh"}]');
+    await call(apply, "y2", "get_model_status", {}, '[{"model": "smollm2-135m", "downloaded": true, "verified": true, "loaded": false}]');
+    await stream("SmolLM2 135M is downloaded and verified but not loaded. Loading it needs your approval.", apply);
+    apply({ type: "tool_call", id: "y3", name: "load_model", args: { model_id: "smollm2-135m" } });
+    apply({ type: "approval", tool: "load_model", args: { model_id: "smollm2-135m" }, summary: "Load smollm2-135m into memory (about 0.3 GB of weights). Any other loaded model is unloaded." });
+    script = [
+      async (ap) => {
+        await sleep(600);
+        ap({ type: "tool_result", id: "y3", name: "load_model", summary: '{"ok": true, "device": "cuda", "dtype": "bfloat16"}', blocked: false });
+        await stream("Loaded. Next, a 100-step LoRA run on the Yoda dataset; it only trains a small add-on, the original model file is not changed.", ap);
+        ap({ type: "tool_call", id: "y4", name: "start_training", args: { dataset_id: "yoda", steps: 100 } });
+        ap({ type: "approval", tool: "start_training", args: { dataset_id: "yoda", steps: 100 }, summary: "Train smollm2-135m on 'yoda' for 100 steps (LoRA rank 8). The original model file is not changed." });
+      },
+      async (ap) => {
+        await sleep(900);
+        ap({ type: "tool_result", id: "y4", name: "start_training", summary: '{"status": "done", "seconds": 21, "testLoss": {"before": 2.35, "after": 0.92}}', blocked: false });
+        await stream("Done in 21 s. The test loss fell from 2.35 to 0.92 (perplexity 10.5 to 2.5). Open Train, then Compare, to see the same questions answered before and after: the trained model now answers in Yoda's word order.", ap);
+        ap({ type: "done" });
+      },
+    ];
+    return;
+  }
+  await stream("I'll check the hardware first, then pick a model and go through download, verify, load and benchmark one step at a time.", apply);
+  await call(apply, "t1", "get_system_info", {}, '{"kind": "cuda", "deviceName": "NVIDIA GeForce RTX 5070 Ti Laptop GPU", "memoryGB": 11.9, "ramGB": 31.5}');
+  await call(apply, "t2", "recommend_preset", {}, '{"models": [{"model": "qwen2.5-1.5b", "verdict": "best"}, {"model": "qwen2.5-0.5b", "verdict": "works"}, {"model": "smollm2-135m", "verdict": "works"}]}');
+  await call(apply, "t3", "check_disk_budget", { model_id: "qwen2.5-1.5b" }, '{"neededGB": 2.88, "appUsesGB": 0.27, "budgetGB": 10, "fitsBudget": true}');
+  await stream("Qwen2.5 1.5B is the best fit for a 12 GB GPU, and its 2.9 GB fits the 10 GB budget. Downloading needs your approval.", apply);
+  apply({ type: "tool_call", id: "t4", name: "download_model", args: { model_id: "qwen2.5-1.5b" } });
+  apply({ type: "approval", tool: "download_model", args: { model_id: "qwen2.5-1.5b" }, summary: "Download Qwen/Qwen2.5-1.5B-Instruct (2.88 GB) from huggingface.co into the app's folder." });
+  script = [
+    async (ap) => {
+      await sleep(900);
+      ap({ type: "tool_result", id: "t4", name: "download_model", summary: '{"ok": true, "seconds": 74.2, "files": 7}', blocked: false });
+      await stream("Downloaded in 74 s. Now checking every file against its published SHA-256 hash.", ap);
+      await call(ap, "t5", "verify_model", { model_id: "qwen2.5-1.5b" }, '{"ok": true, "files": 7, "mismatched": 0}', 700);
+      await stream("All 7 files match. Loading replaces whatever is in memory, so I need your OK again.", ap);
+      ap({ type: "tool_call", id: "t6", name: "load_model", args: { model_id: "qwen2.5-1.5b" } });
+      ap({ type: "approval", tool: "load_model", args: { model_id: "qwen2.5-1.5b" }, summary: "Load qwen2.5-1.5b into memory (about 3.1 GB of weights). Any other loaded model is unloaded." });
+    },
+    async (ap) => {
+      await sleep(800);
+      ap({ type: "tool_result", id: "t6", name: "load_model", summary: '{"ok": true, "device": "cuda", "dtype": "bfloat16", "params": 1543714304, "layers": 28}', blocked: false });
+      await stream("Loaded on the GPU in bfloat16. Running the speed benchmark.", ap);
+      await call(ap, "t7", "run_benchmark", {}, '{"tokensPerSec": 31.2, "firstTokenMs": 24.5}', 900);
+      await stream("Done: Qwen2.5 1.5B is downloaded, verified (7 of 7 files), loaded on your GPU and runs at 31 tokens per second. The Models page now shows this measured speed instead of the estimate.", ap);
+      ap({ type: "done" });
+    },
+  ];
 }
 
 async function simulateResume(approved: boolean, apply: (e: Event) => void) {
-  await sleep(500);
-  apply({ type: "tool_result", id: "t3", name: "load_model", summary: approved ? '{"ok": true, "device": "cuda", "dtype": "bfloat16"}' : '{"declined": true}', blocked: false });
-  await stream(approved ? "Qwen2.5 1.5B is loaded on your GPU in bfloat16 and uses about 3.1 GB of VRAM. Open Run to try it." : "No problem, nothing was loaded. What would you like to do instead?", apply);
+  const next = script.shift();
+  if (approved && next) return next(apply);
+  script = [];
+  await sleep(400);
+  await stream("No problem, I stopped there and nothing else was changed. What would you like to do instead?", apply);
   apply({ type: "done" });
 }

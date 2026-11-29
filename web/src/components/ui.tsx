@@ -102,7 +102,7 @@ export function Status({ tone, children }: { tone: Tone; children: ReactNode }) 
   );
 }
 
-export function Notice({ tone, icon, children }: { tone: Exclude<Tone, "neutral" | "accent">; icon?: ReactNode; children: ReactNode }) {
+export function Notice({ tone, icon, children }: { tone: Exclude<Tone, "accent">; icon?: ReactNode; children: ReactNode }) {
   return (
     <div className={`flex gap-2 rounded-md px-2.5 py-2 text-[13px] ${tones[tone]}`}>
       {icon && <span className="mt-0.5 shrink-0">{icon}</span>}

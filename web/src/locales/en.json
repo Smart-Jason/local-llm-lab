@@ -963,5 +963,16 @@
     },
     "throughout": "throughout",
     "underneath": "The environment and Python have no number because they aren't one stop: the engine is itself a Python process running in .venv, so every step above runs on them. uv isn't used here at all; it only installs things in Step 0."
+  },
+  "hosted": {
+    "badge": "Online demo",
+    "getApp": "Get the desktop app",
+    "note": "This demo runs on a shared cloud CPU with the small models. The desktop app uses your own GPU and lets you set everything up by hand.",
+    "byHand": "Typing commands yourself needs the desktop app, which runs them on your own computer."
+  },
+  "demo": {
+    "badge": "Interactive demo",
+    "note": "Everything here is simulated in your browser. Download the desktop app to run a real model on your own computer.",
+    "restart": "Restart demo"
   }
 }

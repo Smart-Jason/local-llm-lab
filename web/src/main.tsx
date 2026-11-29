@@ -1,3 +1,4 @@
+import "./lib/hosted"; // first: trims the model list for the online demo
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";

@@ -26,6 +26,7 @@ import { bridge } from "@/lib/bridge";
 import { commandPlatform, useHandsOn, useInstallDir } from "@/lib/handsOn";
 import { generateCode, loadCode } from "@/lib/codeSnippets";
 import { useEngineReleased } from "@/lib/engineRelease";
+import { HOSTED, WEB } from "@/lib/hosted";
 import { CommandBox, Console, shellPrompt } from "@/components/Console";
 import { CodePanel, HandsOn, ReleasedNotice } from "@/components/HandsOn";
 import { formatBytes, formatGB } from "@/lib/format";
@@ -230,7 +231,7 @@ function DownloadStep({ url, modelId, status, result, onDone, onNext }: { url: s
           {t("run.download.already")} {formatBytes(status!.bytes, 2)}
         </Notice>
       )}
-      {!finished && !job && (
+      {!finished && !job && !HOSTED && (
         <div className="mb-3">
           <Segmented
             value={mode}
@@ -290,9 +291,11 @@ function DownloadStep({ url, modelId, status, result, onDone, onNext }: { url: s
           className="mt-4"
           title={t("run.download.files")}
           actions={
-            <Button size="sm" variant="ghost" onClick={() => bridge.openPath(result.path)}>
-              <FolderOpen size={12} aria-hidden /> {t("run.download.openFolder")}
-            </Button>
+            WEB ? undefined : (
+              <Button size="sm" variant="ghost" onClick={() => bridge.openPath(result.path)}>
+                <FolderOpen size={12} aria-hidden /> {t("run.download.openFolder")}
+              </Button>
+            )
           }
         >
           <table className="w-full text-xs">
@@ -380,7 +383,7 @@ function VerifyStep({ url, modelId, result, onDone, onNext }: { url: string; mod
             </div>
           )}
           <div className="mt-4 max-w-3xl">
-            <HashYourself modelId={modelId} files={result.files} />
+            {!HOSTED && <HashYourself modelId={modelId} files={result.files} />}
           </div>
         </>
       )}

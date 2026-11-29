@@ -2,12 +2,14 @@
 // Chosen in Step 0 and remembered, so the Download step opens the same way.
 import { useCallback, useEffect, useState } from "react";
 import { bridge } from "./bridge";
+import { HOSTED } from "./hosted";
 
 export type HandsOnMode = "manual" | "auto";
 const KEY = "lll-hands-on";
 const listeners = new Set<(m: HandsOnMode) => void>();
 
 export function getHandsOn(): HandsOnMode {
+  if (HOSTED) return "auto"; // the online demo has no console to type in
   try {
     return localStorage.getItem(KEY) === "auto" ? "auto" : "manual";
   } catch {

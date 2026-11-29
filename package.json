@@ -14,7 +14,9 @@
     "build": "npm run build:web && npm run build:electron",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "fetch-uv": "node scripts/fetch-uv.mjs",
-    "dist": "npm run build && node scripts/prepare-agent-env.mjs && electron-builder --publish never"
+    "dist": "npm run build && node scripts/prepare-agent-env.mjs && electron-builder --publish never",
+    "build-space": "node scripts/build-space.mjs",
+    "build-site": "node scripts/build-site.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "^5.3.0",

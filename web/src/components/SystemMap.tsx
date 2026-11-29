@@ -7,6 +7,7 @@ import type { TFunction } from "i18next";
 import { ArrowDown, Bot, Boxes, Cloud, Cpu, Database, ExternalLink, FolderOpen, Layers, Package, Server, Sparkles, Terminal, Wrench, Zap, type LucideIcon } from "lucide-react";
 import type { StackInfo } from "@/lib/api";
 import { bridge } from "@/lib/bridge";
+import { WEB } from "@/lib/hosted";
 import { Button } from "./ui";
 
 export type NodeId = "app" | "agents" | "deepseek" | "engine" | "models" | "datasets" | "adapters" | "hub" | "transformers" | "peft" | "torch" | "venv" | "python" | "uv" | "hardware";
@@ -206,9 +207,11 @@ export function SystemMap({ stack, backendUrl }: { stack: StackInfo | null; back
             <div className="mt-3">
               <div className="text-[11px] text-ink-3">{t("arch.where")}</div>
               <div className="selectable mt-0.5 font-mono text-[11px] break-all text-ink-2">{path}</div>
-              <Button size="sm" variant="ghost" className="-ml-2 mt-1" onClick={() => bridge.openPath(path)}>
-                <FolderOpen size={12} aria-hidden /> {t("common.openFolder")}
-              </Button>
+              {!WEB && (
+                <Button size="sm" variant="ghost" className="-ml-2 mt-1" onClick={() => bridge.openPath(path)}>
+                  <FolderOpen size={12} aria-hidden /> {t("common.openFolder")}
+                </Button>
+              )}
             </div>
           )}
           {link && (

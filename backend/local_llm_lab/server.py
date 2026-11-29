@@ -1,15 +1,19 @@
-"""HTTP and WebSocket API used by the desktop UI. Listens on 127.0.0.1 only."""
+"""HTTP and WebSocket API used by the desktop UI. Listens on 127.0.0.1 only (the online demo, LLL_HOSTED=1,
+runs it in a container behind the host's proxy and also serves the built UI)."""
 
 from __future__ import annotations
 
 import asyncio
+import os
 import threading
+from pathlib import Path
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
-from . import __version__, generate, jobs, models, trainer
+from . import __version__, generate, hosted, jobs, models, trainer
 from .presets import PRESETS
 from .system import stack_info, system_info, warm_up
 from .telemetry import snapshot
@@ -207,6 +211,8 @@ def agent_key(body: dict) -> dict:
     """Set (or clear) the API key for this session. The app also stores it, encrypted, in Settings."""
     from .agents import graph, llm
 
+    if hosted.HOSTED:
+        raise HTTPException(403, "The online demo uses its own key.")
     llm.set_key(str(body.get("apiKey") or ""))
     graph.reset()
     return {"hasKey": bool(llm.api_key())}
@@ -228,11 +234,18 @@ async def agent_stream(ws: WebSocket) -> None:
     from .agents.runner import run_turn
 
     await ws.accept()
+    visitor = hosted.visitor_id(ws.headers, ws.client.host if ws.client else None)
     try:
         while True:
             msg = await ws.receive_json()
             kind = "operator" if msg.get("agent") == "operator" else "tutor"
             mode = "unguarded" if msg.get("mode") == "unguarded" else "guarded"
+            if hosted.HOSTED:
+                mode = "guarded"  # the guardrails can't be switched off on the public demo
+                reason = hosted.agent_limiter.allow(visitor)
+                if reason:
+                    await ws.send_json({"type": "error", "code": "limit", "message": reason})
+                    continue
             thread, ctx = str(msg.get("thread", "default"))[:64], msg.get("context") or {}
             paused = await run_turn(ws.send_json, kind, mode, thread, ctx, text=str(msg.get("text", ""))[:4000])
             while paused:
@@ -294,3 +307,10 @@ async def generate_stream(ws: WebSocket) -> None:
         await ws.close()
     except (WebSocketDisconnect, RuntimeError):
         stop.set()
+
+
+# --- online demo: serve the built UI from the same address -------------------
+
+_web = os.environ.get("LLL_WEB_DIST")
+if _web and Path(_web, "index.html").is_file():
+    app.mount("/", StaticFiles(directory=_web, html=True), name="web")

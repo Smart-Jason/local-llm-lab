@@ -4,10 +4,12 @@
 import type { GuardResult, HardwareInfo, InstallEvent, InstallPlan, InstallStageId, LabBridge, ManualPlan, ManualStepId, RunEvent, Settings, StepCheck } from "@shared/types";
 import { MODELS } from "@shared/presets";
 import { mockState } from "./mockShared";
+import { DEMO, HOSTED } from "./hosted";
 
 const params = new URLSearchParams(location.search);
 const hwKind = params.get("hw") ?? "nvidia";
-const realBackend = /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(params.get("backend") ?? "") ? params.get("backend")! : "";
+// The online demo talks to the engine that served the page.
+const realBackend = HOSTED ? location.origin : /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(params.get("backend") ?? "") ? params.get("backend")! : "";
 
 const MACHINES: Record<string, HardwareInfo> = {
   nvidia: {
@@ -26,11 +28,32 @@ const MACHINES: Record<string, HardwareInfo> = {
 const hardware = MACHINES[hwKind] ?? MACHINES.nvidia;
 
 const SETTINGS_KEY = "lll-mock-settings";
-function load(): Settings {
+// Website demo, "Try the setup": start from the first screen of onboarding.
+if (DEMO && params.get("start") === "setup") {
   try {
-    return { language: null, theme: "system", installDir: null, runtimeReady: false, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}") };
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ language: null, installDir: null, runtimeReady: false }));
+    localStorage.removeItem("lll-hands-on");
+    history.replaceState(null, "", location.pathname);
   } catch {
-    return { language: null, theme: "system", installDir: null, runtimeReady: false };
+    /* storage unavailable: the demo opens in the lab */
+  }
+}
+function browserLanguage(): Settings["language"] {
+  const l = (navigator.language || "en").toLowerCase();
+  return l.startsWith("zh") ? (/tw|hk|mo|hant/.test(l) ? "zh-TW" : "zh-CN") : "en";
+}
+function load(): Settings {
+  // The online demo has nothing to set up: it opens straight into the lab.
+  // The website's demo opens in the lab too, unless the visitor chose to try the setup (?start=setup).
+  const base: Settings = HOSTED
+    ? { language: browserLanguage(), theme: "system", installDir: "online", runtimeReady: true }
+    : DEMO
+      ? { language: browserLanguage(), theme: "system", installDir: defaultDir, runtimeReady: true }
+      : { language: null, theme: "system", installDir: null, runtimeReady: false };
+  try {
+    return { ...base, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}"), ...(HOSTED ? { installDir: "online", runtimeReady: true } : {}) };
+  } catch {
+    return base;
   }
 }
 function save(patch: Partial<Settings>) {

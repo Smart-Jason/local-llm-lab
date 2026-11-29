@@ -20,7 +20,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from . import generate as gen
-from . import models
+from . import hosted, models
 
 DATASETS_DIR = Path(__file__).resolve().parents[2] / "datasets" / "presets"
 MAX_LEN = 128
@@ -224,6 +224,8 @@ def start(cfg: TrainConfig) -> TrainRun:
     if RUN and RUN.status in ("preparing", "running"):
         raise RuntimeError("A training run is already in progress.")
     load_dataset(cfg.datasetId)  # validate early
+    if hosted.HOSTED:  # shorter runs on the shared online demo
+        cfg.steps = min(cfg.steps, hosted.MAX_TRAIN_STEPS)
     _stop.clear()
     RUN = TrainRun(id=time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4], modelId=loaded.id, config=cfg, device=loaded.device)
     threading.Thread(target=_train, args=(RUN,), daemon=True, name="train").start()

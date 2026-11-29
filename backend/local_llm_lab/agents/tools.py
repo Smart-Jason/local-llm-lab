@@ -16,7 +16,7 @@ from langchain_core.tools import tool
 from langgraph.types import interrupt
 
 from .. import generate as gen
-from .. import jobs, models, trainer
+from .. import hosted, jobs, models, trainer
 from ..presets import PRESETS
 from ..system import system_info
 from ..telemetry import snapshot
@@ -331,6 +331,8 @@ def start_training(dataset_id: str, steps: int = 100) -> str:
     if models.LOADED is None:
         return _out({"ok": False, "error": "Load a model first."})
     steps = min((50, 100, 200), key=lambda s: abs(s - int(steps)))
+    if hosted.HOSTED:  # the online demo runs shorter training
+        steps = min(steps, hosted.MAX_TRAIN_STEPS)
     if not _approve("start_training", {**args, "steps": steps}, f"Train {models.LOADED.id} on '{dataset_id}' for {steps} steps (LoRA rank 8). The original model file is not changed."):
         return _out({"declined": True})
     try:

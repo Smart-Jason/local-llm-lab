@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronRight, Code2, Gauge, Hand } from "lucide-react";
 import { useInstallDir } from "@/lib/handsOn";
+import { DESKTOP_DOWNLOAD, HOSTED } from "@/lib/hosted";
 import { CommandBox, Console, CopyButton, shellPrompt } from "./Console";
 import { Button, Notice } from "./ui";
 import { Highlighted } from "./Code";
@@ -66,7 +67,16 @@ export function HandsOn({
       <div className="flex flex-col gap-3">
         <p className="text-xs leading-relaxed text-ink-2">{intro}</p>
         <CommandBox command={command} explain={explain} />
+        {HOSTED ? (
+          <Notice tone="neutral" icon={<Hand size={14} />}>
+            {t("hosted.byHand")}{" "}
+            <a href={DESKTOP_DOWNLOAD} target="_blank" rel="noreferrer" className="font-medium text-accent hover:underline">
+              {t("hosted.getApp")}
+            </a>
+          </Notice>
+        ) : (
         <Console scope="lab" prompt={shellPrompt("LocalLLMLab")} cwd={dir || undefined} hint={t("handsOn.hint")} height="h-36" onExit={onExit} />
+        )}
         {after}
       </div>
     </Collapsible>
