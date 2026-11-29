@@ -123,6 +123,8 @@ h3 { margin: 0 0 8px; font-size: 17px; letter-spacing: -0.01em; }
 p { margin: 0; }
 .link { display: inline-block; margin-top: 28px; color: var(--accent); font-weight: 600; text-decoration: none; }
 .link:hover { text-decoration: underline; }
+.agent-links { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 28px; }
+.agent-links .link { margin-top: 0; }
 
 .grid { display: grid; gap: 18px; margin-top: 44px; }
 .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
