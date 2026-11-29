@@ -7,7 +7,7 @@ import { Installer, makePlan } from "./installer";
 import { ManualSetup, manualPlan, prepareFolder } from "./manual";
 import { checkPath } from "./pathcheck";
 import fs from "node:fs";
-import { backendDir, defaultInstallDir, isDev, resourcesRoot, uvBinary } from "./paths";
+import { backendDir, defaultInstallDir, isDev, resourcesRoot, uvBinary, venvPython } from "./paths";
 import { loadSettings, saveApiKey, saveSettings } from "./settings";
 
 let win: BrowserWindow | null = null;
@@ -107,7 +107,17 @@ function sendRun(e: RunEvent) {
 }
 
 function registerIpc() {
-  ipcMain.handle("settings:get", () => loadSettings());
+  ipcMain.handle("settings:get", () => {
+    const s = loadSettings();
+    // The lab folder was deleted (or moved) after setup: go back to setup instead of failing to start the engine.
+    // If the whole folder is gone, ask where to install again rather than quietly recreating it.
+    if (s.runtimeReady && s.installDir && !fs.existsSync(venvPython(s.installDir))) {
+      const patch = fs.existsSync(s.installDir) ? { runtimeReady: false } : { runtimeReady: false, installDir: null };
+      saveSettings(patch);
+      return { ...s, ...patch };
+    }
+    return s;
+  });
   ipcMain.handle("settings:language", (_e, lang: Language) => void saveSettings({ language: lang }));
   ipcMain.handle("settings:apiKey", async (_e, key: string) => {
     saveApiKey(key);
