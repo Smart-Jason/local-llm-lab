@@ -7,7 +7,7 @@ import { Bot, ScrollText, ShieldAlert, ShieldCheck } from "lucide-react";
 import type { AgentMode } from "@/lib/agent";
 import { AgentChat } from "@/components/AgentChat";
 import { Segmented } from "@/components/ui";
-import { HOSTED } from "@/lib/hosted";
+import { DEMO, HOSTED } from "@/lib/hosted";
 
 interface Audit {
   time: number;
@@ -71,7 +71,7 @@ export default function Assistant({ backendUrl, onOpenSettings }: { backendUrl: 
           )}
           <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
             <AgentChat key={mode} url={backendUrl} agent="operator" mode={mode} context={{ view: "assistant" }} suggestions={t("agent.suggestions", { returnObjects: true }) as string[]} onOpenSettings={onOpenSettings} />
-            <p className="mt-2 text-center text-[11px] text-ink-3">{t("agent.privacy")}</p>
+            <p className="mt-2 text-center text-[11px] text-ink-3">{t(DEMO ? "demo.privacy" : "agent.privacy")}</p>
           </div>
         </div>
         <aside className="flex min-h-0 flex-col border-l border-line bg-chrome/40">

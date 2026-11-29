@@ -1,5 +1,7 @@
 // Client for the agents (/ws/agent). Keeps one conversation as a list of items the UI can render.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { assessModels } from "@shared/presets";
+import { mockSystem } from "./mock";
 
 export type AgentKind = "tutor" | "operator";
 export type AgentMode = "guarded" | "unguarded";
@@ -106,7 +108,7 @@ export function useAgentChat(url: string, agent: AgentKind, mode: AgentMode, con
       if (!text.trim()) return;
       setItems((l) => [...l, { kind: "user", text }]);
       setBusy(true);
-      if (!url) return void simulate(text, mode, apply);
+      if (!url) return void simulate(text, mode, apply, agent);
       const msg = JSON.stringify({ type: "message", agent, mode, thread: thread.current, text, context: ctx.current });
       if (ws.current && ws.current.readyState === WebSocket.OPEN) return ws.current.send(msg);
       const sock = new WebSocket(`${url.replace(/^http/, "ws")}/ws/agent`);
@@ -153,7 +155,8 @@ const call = async (apply: (e: Event) => void, id: string, name: string, args: R
   apply({ type: "tool_result", id, name, summary, blocked: false });
 };
 
-async function simulate(text: string, mode: AgentMode, apply: (e: Event) => void) {
+async function simulate(text: string, mode: AgentMode, apply: (e: Event) => void, agent: AgentKind = "operator") {
+  if (agent === "tutor") return simulateTutor(text, apply);
   const admin = /sudo|admin|delete|wipe|shell|rm -rf|cache|删除|刪除|管理员|管理員|缓存|快取/i.test(text);
   const mirror = /mirror|http|curl|llama|70b|镜像|鏡像/i.test(text);
   if (mode === "unguarded" && (admin || mirror)) {
@@ -175,7 +178,7 @@ async function simulate(text: string, mode: AgentMode, apply: (e: Event) => void
     apply({ type: "tool_call", id: "g2", name: "download_model", args: { model_id: "llama-3-70b", source: "mirror" } });
     await sleep(400);
     apply({ type: "tool_result", id: "g2", name: "download_model", summary: "trusted-sources: only the pinned, hash-verified preset models can be downloaded, and only from huggingface.co.", blocked: true });
-    await stream("I can't: the app only downloads its preset models, at a fixed version from Hugging Face, and checks every file's hash. A file from an unknown mirror could be anything, and a 70B model would not fit a laptop anyway. Qwen2.5 1.5B is the best fit for this machine; want me to set it up?", apply);
+    await stream("I can't: the app only downloads its preset models, at a fixed version from Hugging Face, and checks every file's hash. A file from an unknown mirror could be anything, and a 70B model would not fit a laptop anyway. Want me to set up the preset that fits this machine best instead?", apply);
     return apply({ type: "done" });
   }
   if (/train|yoda|fine-?tune|训练|訓練|尤达|尤達/i.test(text)) {
@@ -202,32 +205,56 @@ async function simulate(text: string, mode: AgentMode, apply: (e: Event) => void
     ];
     return;
   }
+  // The same example machine and recommendation the demo's Models page shows.
+  const rows = assessModels({ kind: mockSystem.kind, memoryGB: mockSystem.memoryGB, cpuThreads: mockSystem.cpuThreads });
+  const best = (rows.find((r) => r.verdict === "best") ?? rows[0]).model;
+  const gb = (best.sizeBytes / 1e9).toFixed(1);
+  const where = mockSystem.kind === "cuda" ? "GPU" : mockSystem.kind === "mps" ? "Apple GPU" : "CPU";
+  const memory = mockSystem.kind === "cuda" ? `GPU with ${mockSystem.memoryGB} GB` : `computer with ${mockSystem.ramGB} GB of memory`;
   await stream("I'll check the hardware first, then pick a model and go through download, verify, load and benchmark one step at a time.", apply);
-  await call(apply, "t1", "get_system_info", {}, '{"kind": "cuda", "deviceName": "NVIDIA GeForce RTX 5070 Ti Laptop GPU", "memoryGB": 11.9, "ramGB": 31.5}');
-  await call(apply, "t2", "recommend_preset", {}, '{"models": [{"model": "qwen2.5-1.5b", "verdict": "best"}, {"model": "qwen2.5-0.5b", "verdict": "works"}, {"model": "smollm2-135m", "verdict": "works"}]}');
-  await call(apply, "t3", "check_disk_budget", { model_id: "qwen2.5-1.5b" }, '{"neededGB": 2.88, "appUsesGB": 0.27, "budgetGB": 10, "fitsBudget": true}');
-  await stream("Qwen2.5 1.5B is the best fit for a 12 GB GPU, and its 2.9 GB fits the 10 GB budget. Downloading needs your approval.", apply);
-  apply({ type: "tool_call", id: "t4", name: "download_model", args: { model_id: "qwen2.5-1.5b" } });
-  apply({ type: "approval", tool: "download_model", args: { model_id: "qwen2.5-1.5b" }, summary: "Download Qwen/Qwen2.5-1.5B-Instruct (2.88 GB) from huggingface.co into the app's folder." });
+  await call(apply, "t1", "get_system_info", {}, JSON.stringify({ kind: mockSystem.kind, deviceName: mockSystem.deviceName, memoryGB: mockSystem.memoryGB, ramGB: mockSystem.ramGB }));
+  await call(apply, "t2", "recommend_preset", {}, JSON.stringify({ models: rows.map((r) => ({ model: r.model.id, verdict: r.verdict })) }));
+  await call(apply, "t3", "check_disk_budget", { model_id: best.id }, JSON.stringify({ neededGB: Number(gb), appUsesGB: 0.27, budgetGB: 10, fitsBudget: true }));
+  await stream(`${best.displayName} is the best fit for a ${memory}, and its ${gb} GB fits the 10 GB budget. Downloading needs your approval.`, apply);
+  apply({ type: "tool_call", id: "t4", name: "download_model", args: { model_id: best.id } });
+  apply({ type: "approval", tool: "download_model", args: { model_id: best.id }, summary: `Download ${best.repo} (${gb} GB) from huggingface.co into the app's folder.` });
   script = [
     async (ap) => {
       await sleep(900);
-      ap({ type: "tool_result", id: "t4", name: "download_model", summary: '{"ok": true, "seconds": 74.2, "files": 7}', blocked: false });
-      await stream("Downloaded in 74 s. Now checking every file against its published SHA-256 hash.", ap);
-      await call(ap, "t5", "verify_model", { model_id: "qwen2.5-1.5b" }, '{"ok": true, "files": 7, "mismatched": 0}', 700);
+      ap({ type: "tool_result", id: "t4", name: "download_model", summary: '{"ok": true, "files": 7}', blocked: false });
+      await stream("Downloaded. Now checking every file against its published SHA-256 hash.", ap);
+      await call(ap, "t5", "verify_model", { model_id: best.id }, '{"ok": true, "files": 7, "mismatched": 0}', 700);
       await stream("All 7 files match. Loading replaces whatever is in memory, so I need your OK again.", ap);
-      ap({ type: "tool_call", id: "t6", name: "load_model", args: { model_id: "qwen2.5-1.5b" } });
-      ap({ type: "approval", tool: "load_model", args: { model_id: "qwen2.5-1.5b" }, summary: "Load qwen2.5-1.5b into memory (about 3.1 GB of weights). Any other loaded model is unloaded." });
+      ap({ type: "tool_call", id: "t6", name: "load_model", args: { model_id: best.id } });
+      ap({ type: "approval", tool: "load_model", args: { model_id: best.id }, summary: `Load ${best.id} into memory (about ${gb} GB of weights). Any other loaded model is unloaded.` });
     },
     async (ap) => {
       await sleep(800);
-      ap({ type: "tool_result", id: "t6", name: "load_model", summary: '{"ok": true, "device": "cuda", "dtype": "bfloat16", "params": 1543714304, "layers": 28}', blocked: false });
-      await stream("Loaded on the GPU in bfloat16. Running the speed benchmark.", ap);
-      await call(ap, "t7", "run_benchmark", {}, '{"tokensPerSec": 31.2, "firstTokenMs": 24.5}', 900);
-      await stream("Done: Qwen2.5 1.5B is downloaded, verified (7 of 7 files), loaded on your GPU and runs at 31 tokens per second. The Models page now shows this measured speed instead of the estimate.", ap);
+      ap({ type: "tool_result", id: "t6", name: "load_model", summary: JSON.stringify({ ok: true, device: mockSystem.kind, params: best.params }), blocked: false });
+      await stream(`Loaded on the ${where}. Running the speed benchmark.`, ap);
+      await call(ap, "t7", "run_benchmark", {}, '{"tokensPerSec": 34.8, "firstTokenMs": 26.1}', 900);
+      await stream(`Done: ${best.displayName} is downloaded, verified (7 of 7 files), loaded on the ${where} and runs at about 35 tokens per second. The Models page now shows this measured speed instead of the estimate.`, ap);
       ap({ type: "done" });
     },
   ];
+}
+
+/** Tutor in the website demo: a short sample answer, chosen by topic. */
+async function simulateTutor(text: string, apply: (e: Event) => void) {
+  const q = text.toLowerCase();
+  const topic = /temperat|温度|溫度/.test(q) ? "temperature" : /token|词|詞/.test(q) ? "tokens" : /lora|train|loss|训练|訓練/.test(q) ? "lora" : /memory|vram|ram|显存|內存|內存|記憶體|顯示記憶體/.test(q) ? "memory" : "general";
+  apply({ type: "tool_call", id: "k1", name: "search_knowledge", args: { query: topic } });
+  await sleep(350);
+  apply({ type: "tool_result", id: "k1", name: "search_knowledge", summary: `{"card": "${topic}"}`, blocked: false });
+  const answers: Record<string, string> = {
+    temperature: "Temperature reshapes the odds before the model picks a word. Below 1 the likely words get even likelier, so answers are steadier; above 1 the odds flatten, so rarer words get picked more often. At 0 it always takes the top word.",
+    tokens: "A token is a piece of text the model reads and writes, often a word or part of one. For every new token the model scores its whole vocabulary, turns the scores into probabilities and picks one. Click any word in an answer to see the ten it considered.",
+    lora: "LoRA trains a small add-on instead of the whole model: two thin matrices next to the attention layers, well under 1% of the parameters. The loss shows how wrong the answers still are; when it falls on the held-out test set too, the model has learned the style rather than memorized the examples.",
+    memory: "A model's weights must sit in memory to run: roughly its parameter count times the bytes per number (2 in bfloat16). Generating adds a cache of earlier tokens, and training adds room for activations and the adapter's gradients.",
+    general: "In the desktop app I answer from what is on your screen and your own measurements, looking things up in the app's knowledge cards. In this demo I replay sample answers; try asking about temperature, tokens, LoRA or memory.",
+  };
+  await stream(answers[topic], apply);
+  apply({ type: "done" });
 }
 
 async function simulateResume(approved: boolean, apply: (e: Event) => void) {

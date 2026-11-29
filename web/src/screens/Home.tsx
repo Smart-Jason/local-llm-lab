@@ -5,6 +5,7 @@ import { Play, RefreshCw, TrendingDown } from "lucide-react";
 import { assessModels, type Assessment, type ModelId } from "@shared/presets";
 import { getBenchmarks, getSystem, listModels, type Benchmarks, type ModelStatus, type SystemInfo } from "@/lib/api";
 import { formatBytes, formatGB } from "@/lib/format";
+import { DEMO } from "@/lib/hosted";
 import { Badge, Button, Spinner, Status } from "@/components/ui";
 
 export default function Home({ backendUrl, loaded, selected, onSelect, onRun, onTrain }: { backendUrl: string; loaded: ModelId | null; selected: ModelId | null; onSelect: (id: ModelId) => void; onRun: (id: ModelId) => void; onTrain: (id: ModelId) => void }) {
@@ -116,7 +117,7 @@ function MachineStrip({ system, error }: { system: SystemInfo | null; error: str
   ];
   return (
     <div className="selectable flex h-[41px] shrink-0 items-center gap-6 overflow-hidden border-b border-line px-5 text-xs whitespace-nowrap">
-      <span className="text-[10.5px] font-semibold tracking-wide text-ink-3 uppercase">{t("home.machineTitle")}</span>
+      <span className="text-[10.5px] font-semibold tracking-wide text-ink-3 uppercase">{t(DEMO ? "demo.machine" : "home.machineTitle")}</span>
       {items.map(([color, label, value]) => (
         <span key={label} className="flex min-w-0 items-center gap-1.5">
           <span className={`font-mono text-[10.5px] font-semibold ${color}`}>{label}</span>

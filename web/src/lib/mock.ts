@@ -7,7 +7,8 @@ import { mockState } from "./mockShared";
 import { DEMO, HOSTED } from "./hosted";
 
 const params = new URLSearchParams(location.search);
-const hwKind = params.get("hw") ?? "nvidia";
+// The website demo shows a generic example laptop, not anyone's real machine.
+const hwKind = params.get("hw") ?? (DEMO ? "demo" : "nvidia");
 // The online demo talks to the engine that served the page.
 const realBackend = HOSTED ? location.origin : /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(params.get("backend") ?? "") ? params.get("backend")! : "";
 
@@ -15,6 +16,11 @@ const MACHINES: Record<string, HardwareInfo> = {
   nvidia: {
     os: "windows", osVersion: "10.0.26200", arch: "x64", cpuModel: "Intel(R) Core(TM) Ultra 9 275HX", cpuThreads: 24, ramGB: 31.5,
     gpu: { vendor: "nvidia", name: "NVIDIA GeForce RTX 5070 Ti Laptop GPU", memoryGB: 11.9, driverVersion: "616.56", computeCapability: "12.0" },
+    profile: "nvidia",
+  },
+  demo: {
+    os: "windows", osVersion: "10.0.26100", arch: "x64", cpuModel: "Intel(R) Core(TM) i7-13700H", cpuThreads: 20, ramGB: 31.7,
+    gpu: { vendor: "nvidia", name: "NVIDIA GeForce RTX 4070 Laptop GPU", memoryGB: 8, driverVersion: "576.02", computeCapability: "8.9" },
     profile: "nvidia",
   },
   cpu: { os: "windows", osVersion: "10.0.22631", arch: "x64", cpuModel: "AMD Ryzen 7 7730U", cpuThreads: 16, ramGB: 15.3, gpu: null, profile: "cpu" },

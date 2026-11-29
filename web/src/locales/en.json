@@ -973,6 +973,8 @@
   "demo": {
     "badge": "Interactive demo",
     "note": "Everything here is simulated in your browser. Download the desktop app to run a real model on your own computer.",
-    "restart": "Restart demo"
+    "restart": "Restart demo",
+    "machine": "Example computer",
+    "privacy": "This is a replay in your browser: nothing you type is sent anywhere."
   }
 }
