@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <a href="https://smart-jason.github.io/local-llm-lab/demo/">在瀏覽器裡試用互動展示</a> · <a href="https://colab.research.google.com/github/Smart-Jason/local-llm-lab/blob/main/notebooks/agent_tools_demo.ipynb">在 Colab 執行程式碼展示</a> · <a href="https://smart-jason.github.io/local-llm-lab/">專案網站</a>
+  <a href="https://smart-jason.github.io/local-llm-lab/demo/">在瀏覽器裡試用互動展示</a> · <a href="https://colab.research.google.com/github/Smart-Jason/local-llm-lab/blob/main/notebooks/model_pipeline_demo.ipynb">在 Colab 執行程式碼展示</a> · <a href="https://colab.research.google.com/github/Smart-Jason/local-llm-lab/blob/main/notebooks/agent_tools_demo.ipynb">在 Colab 執行智慧代理展示</a> · <a href="https://smart-jason.github.io/local-llm-lab/">專案網站</a>
 </p>
 
 ![推論實驗室：回答中的每個 token 都可以查看](assets/screenshots/inference-lab.png)

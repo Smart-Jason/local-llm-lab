@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <a href="https://smart-jason.github.io/local-llm-lab/demo/">Try the interactive demo in your browser</a> · <a href="https://colab.research.google.com/github/Smart-Jason/local-llm-lab/blob/main/notebooks/agent_tools_demo.ipynb">Code demo in Colab</a> · <a href="https://smart-jason.github.io/local-llm-lab/">Project website</a>
+  <a href="https://smart-jason.github.io/local-llm-lab/demo/">Try the interactive demo in your browser</a> · <a href="https://colab.research.google.com/github/Smart-Jason/local-llm-lab/blob/main/notebooks/model_pipeline_demo.ipynb">Code demo in Colab</a> · <a href="https://colab.research.google.com/github/Smart-Jason/local-llm-lab/blob/main/notebooks/agent_tools_demo.ipynb">Agent demo in Colab</a> · <a href="https://smart-jason.github.io/local-llm-lab/">Project website</a>
 </p>
 
 ![The Inference lab: every token in the answer can be inspected](assets/screenshots/inference-lab.png)
