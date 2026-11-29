@@ -280,3 +280,24 @@ h1 em, h2 em { font-style: italic; color: var(--accent); }
   .show.flip .show-text { order: 0; }
 }
 @media (max-width: 640px) { #tk-list li { grid-template-columns: 96px 1fr 50px; } .tk-answer { font-size: 16px; } }
+
+/* --- v3: less text, more air ------------------------------------------------------------ */
+.section { padding: 128px 0; }
+.show { margin-top: 104px; gap: 72px; }
+.show h3 { font-size: 40px; }
+.show-text > p { font-size: 18px; line-height: 1.6; }
+.hero .lead { font-size: 20px; max-width: 520px; }
+.sub { font-size: 19px; max-width: 640px; }
+.loop li { padding: 16px 0 16px 52px; }
+.loop span { color: var(--ink-3); }
+.stats { margin-top: 72px; }
+.stat-label { font-size: 15px; }
+.facts p { color: var(--ink-3); }
+.paper-body p { font-size: 17px; }
+.tools-more { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 20px; }
+.tools-more summary { cursor: pointer; list-style: none; color: var(--accent); font-weight: 600; }
+.tools-more summary::-webkit-details-marker { display: none; }
+.tools-more summary::after { content: " +"; }
+.tools-more[open] summary::after { content: " −"; }
+.tools-more .tool-groups { margin-top: 24px; }
+@media (max-width: 920px) { .section { padding: 88px 0; } .show { margin-top: 72px; gap: 32px; } }

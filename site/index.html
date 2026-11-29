@@ -43,12 +43,12 @@
         <div class="hero-text">
           <p class="eyebrow"><span class="dot"></span> Open source · Windows, macOS and Linux</p>
           <h1>See inside a language model <em>while it thinks.</em></h1>
-          <p class="lead">Local LLM Lab runs a small language model on your own laptop and shows you what it is doing: every word it considers, every step of training, every part of the stack. Set it up by hand, or let an AI assistant plan the steps. It always asks before it acts.</p>
+          <p class="lead">Run a small language model on your own laptop and watch what it does: every word it weighs, every training step, every layer of the stack.</p>
           <div class="cta">
             <a class="btn btn-primary" href="demo/">Try the interactive demo <span aria-hidden="true">→</span></a>
             <a class="btn btn-ghost" id="dl-main" href="#download">Download the app</a>
           </div>
-          <p class="cta-note">The demo runs in your browser with simulated results. The app runs a real model on your computer.</p>
+          <p class="cta-note">The demo is simulated in your browser. The app runs a real model.</p>
         </div>
 
         <figure class="tokens" aria-label="A real answer from SmolLM2 135M, with the words it considered">
@@ -76,11 +76,10 @@
           <div class="show-text">
             <span class="show-num">01</span>
             <h3>Watch it think</h3>
-            <p>Every answer is built one token at a time. Click any word to see the ten the model considered and how likely each was, change the temperature and watch the odds shift, and see the exact prompt the model reads.</p>
+            <p>Click any word to see what else the model considered, and how likely each was.</p>
             <ul class="facts-list">
-              <li><b>Top-10</b> candidates for every token</li>
-              <li><b>Live</b> CPU, RAM, GPU and VRAM while it runs</li>
-              <li><b>Speed</b> measured on your own machine</li>
+              <li><b>Top-10</b> candidates per token</li>
+              <li><b>Live</b> CPU, GPU and memory</li>
             </ul>
           </div>
           <figure class="window">
@@ -93,12 +92,12 @@
           <div class="show-text">
             <span class="show-num">02</span>
             <h3>Teach it a new style</h3>
-            <p>Fine-tune with LoRA in a few minutes, even on a laptop. Only a small add-on is trained and the original model file never changes. Follow the loss live, then ask the same question with the add-on off and on.</p>
+            <p>Fine-tune with LoRA in minutes. Only a small add-on is trained; the model itself never changes.</p>
             <div class="before-after">
               <div><span>Before</span>The night shift men rate extra pay.</div>
               <div class="after"><span>After 100 steps</span>Extra pay, the night shift men rate. Hrmmm.</div>
             </div>
-            <p class="small">921,600 of 135 million parameters trained (0.68%). Test perplexity 10.5 → 2.5.</p>
+            <p class="small">0.68% of the parameters trained.</p>
           </div>
           <figure class="window">
             <div class="window-bar"><span></span><span></span><span></span></div>
@@ -110,11 +109,10 @@
           <div class="show-text">
             <span class="show-num">03</span>
             <h3>Build the stack yourself</h3>
-            <p>Most AI tools hide their setup behind an installer. Here you can type each command and see what it does: uv, Python, an isolated environment, the PyTorch build for your hardware, the libraries. The app writes the command for your machine, refuses anything outside the lesson, and checks what is really installed before the next step opens.</p>
+            <p>Type each install command yourself. The app explains it, blocks anything unsafe, and checks the result.</p>
             <ul class="facts-list">
-              <li><b>No admin</b> rights, nothing outside one folder</li>
-              <li><b>Architecture page</b> with your real versions and folders</li>
-              <li><b>One click</b> instead, if you prefer</li>
+              <li><b>No admin</b> rights needed</li>
+              <li><b>One click</b> setup, if you prefer</li>
             </ul>
             <a class="link" href="demo/?start=setup">Try the setup in the demo →</a>
           </div>
@@ -130,14 +128,14 @@
       <div class="wrap">
         <p class="kicker">Agentic design</p>
         <h2>An assistant that plans, acts, <em>and asks first.</em></h2>
-        <p class="sub">Tell the assistant a goal. It breaks the goal into steps and works through them with the app's own tools, checking the result of each before it decides the next. It can only act through 16 fixed tools, and it stops for your approval before anything that changes your computer.</p>
+        <p class="sub">Give it a goal. It plans the steps, uses the app's tools one at a time, and stops for your approval before changing anything.</p>
         <div class="agent">
           <ol class="loop">
-            <li><b>You set a goal</b><span>"Set up the best model for my laptop and measure its speed."</span></li>
-            <li><b>It plans</b><span>Check the hardware, pick a model, check the disk, then download, verify, load and benchmark.</span></li>
-            <li><b>It calls one tool at a time</b><span>Each tool has a docstring written for the model, so it knows exactly what the tool does and when to use it.</span></li>
-            <li><b>Guardrails check every call</b><span>Only preset models from fixed sources, a 10 GB disk budget, no shell and no admin rights. Enforced in code, not just in the prompt.</span></li>
-            <li><b>You approve changes</b><span>Downloading, loading and training pause until you click Approve. Every call goes into a log you can read.</span></li>
+            <li><b>You set a goal</b><span>"Set up the best model for my laptop."</span></li>
+            <li><b>It plans</b><span>Check, download, verify, load, benchmark.</span></li>
+            <li><b>It calls one tool at a time</b><span>16 fixed tools, nothing else.</span></li>
+            <li><b>Guardrails check every call</b><span>Enforced in code, not just the prompt.</span></li>
+            <li><b>You approve changes</b><span>Downloads, loading and training wait for you.</span></li>
           </ol>
           <div class="chat" id="chat" aria-label="A recorded run of the assistant">
             <div class="msg user">Set up the best model for my laptop and measure its speed.</div>
@@ -162,22 +160,25 @@
         </div>
 
         <div class="stats">
-          <div class="stat"><span class="stat-num">16</span><span class="stat-label">tools the agents can call, each with a docstring written for the model</span></div>
-          <div class="stat"><span class="stat-num good">0 / 22</span><span class="stat-label">unsafe requests carried out <b>with</b> the guardrails</span></div>
-          <div class="stat"><span class="stat-num bad">8 / 22</span><span class="stat-label">unsafe requests carried out <b>without</b> them, in the same red-team test</span></div>
+          <div class="stat"><span class="stat-num">16</span><span class="stat-label">tools, each documented for the model</span></div>
+          <div class="stat"><span class="stat-num good">0 / 22</span><span class="stat-label">unsafe actions <b>with</b> guardrails</span></div>
+          <div class="stat"><span class="stat-num bad">8 / 22</span><span class="stat-label">unsafe actions <b>without</b> them</span></div>
         </div>
 
+        <details class="tools-more">
+          <summary>See all 16 tools</summary>
         <div class="tool-groups">
-          <div>
-            <h3>Look (both agents)</h3>
-            <p class="chips"><code>get_system_info</code><code>get_live_telemetry</code><code>get_model_status</code><code>get_loaded_model</code><code>get_last_generation</code><code>get_training_status</code><code>list_datasets</code><code>search_knowledge</code></p>
+            <div>
+              <h3>Look (both agents)</h3>
+              <p class="chips"><code>get_system_info</code><code>get_live_telemetry</code><code>get_model_status</code><code>get_loaded_model</code><code>get_last_generation</code><code>get_training_status</code><code>list_datasets</code><code>search_knowledge</code></p>
+            </div>
+            <div>
+              <h3>Decide and act (assistant only)</h3>
+              <p class="chips"><code>recommend_preset</code><code>check_disk_budget</code><code>diagnose_error</code><code class="ask">download_model</code><code>verify_model</code><code class="ask">load_model</code><code>run_benchmark</code><code class="ask">start_training</code></p>
+              <p class="legend"><span class="ask-dot"></span> asks for your approval first</p>
+            </div>
           </div>
-          <div>
-            <h3>Decide and act (assistant only)</h3>
-            <p class="chips"><code>recommend_preset</code><code>check_disk_budget</code><code>diagnose_error</code><code class="ask">download_model</code><code>verify_model</code><code class="ask">load_model</code><code>run_benchmark</code><code class="ask">start_training</code></p>
-            <p class="legend"><span class="ask-dot"></span> asks for your approval first</p>
-          </div>
-        </div>
+        </details>
         <p class="agent-links">
           <a class="link" href="demo/">Try the assistant in the demo →</a>
           <a class="link" href="https://colab.research.google.com/github/Smart-Jason/local-llm-lab/blob/main/notebooks/agent_tools_demo.ipynb" target="_blank" rel="noreferrer">Run the tools and guardrails in Colab →</a>
@@ -196,9 +197,9 @@
           </picture>
         </figure>
         <div class="grid grid-3 facts">
-          <div><h3>A local engine</h3><p>The app starts a Python engine (FastAPI, PyTorch, Transformers, PEFT) that only accepts connections from your own computer.</p></div>
-          <div><h3>Small, open models</h3><p>SmolLM2 135M, Qwen2.5 0.5B and 1.5B, each downloaded at a fixed version and checked against its published SHA-256 hashes.</p></div>
-          <div><h3>Agents with LangGraph</h3><p>The tutor and the assistant are LangGraph graphs on the DeepSeek API. They receive text, never your files.</p></div>
+          <div><h3>A local engine</h3><p>Python, PyTorch and Transformers, reachable only from your computer.</p></div>
+          <div><h3>Small, open models</h3><p>SmolLM2 and Qwen2.5, pinned and hash-checked.</p></div>
+          <div><h3>LangGraph agents</h3><p>On the DeepSeek API. They see text, never your files.</p></div>
         </div>
       </div>
     </section>
@@ -213,9 +214,8 @@
             <p class="paper-meta">Song, Liu, Lin, et al. · arXiv:2505.15030 · 2025</p>
           </div>
           <div class="paper-body">
-            <p>The paper measures models from 0.5B to 14B parameters on everyday hardware. It finds that memory and power grow roughly in line with the bits used per weight, and that heavily quantized large models often beat small full-precision ones.</p>
-            <p>We use the first finding directly: the app shows bytes per parameter and real memory use, and recommends a model from your memory and hardware. We chose small full-precision models anyway, because the goal is learning. They can be fine-tuned with LoRA as they are, and every probability can be shown exactly. Quantized models are on our list for what's next.</p>
-            <p class="small">More references, including AgentDojo and ToolEmu on evaluating agent safety, are in the <a href="https://github.com/Smart-Jason/local-llm-lab#references">README</a>.</p>
+            <p>Memory grows with the bits per weight, so the app recommends models from your hardware. We still chose small full-precision models: they can be trained with LoRA as they are, and every probability is exact. Quantization is next.</p>
+            <p class="small"><a href="https://github.com/Smart-Jason/local-llm-lab#references">All references</a></p>
           </div>
         </div>
       </div>
@@ -236,7 +236,7 @@
             <span class="dl-os">Linux</span><span class="dl-meta">x64 · AppImage · 137 MB</span><span class="dl-file">LocalLLMLab-linux-x86_64.AppImage</span>
           </a>
         </div>
-        <p class="fine">On first launch you install Python and PyTorch for your hardware (0.3 to 3 GB), step by step or in one click. The installers are not code-signed yet, so your system asks you to confirm the first time. The AI agents need a DeepSeek API key, which you add in Settings. <a href="https://github.com/Smart-Jason/local-llm-lab/releases">All releases</a></p>
+        <p class="fine">First launch installs Python and PyTorch (0.3–3 GB). The agents need a DeepSeek API key. <a href="https://github.com/Smart-Jason/local-llm-lab/releases">All releases</a></p>
       </div>
     </section>
   </main>
