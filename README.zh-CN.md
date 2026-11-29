@@ -130,6 +130,45 @@ xattr -cr "/Applications/Local LLM Lab.app"
 
 模型完全在你的电脑上运行。应用只在两种情况下联网：从 Hugging Face 下载模型；以及在你使用两个助手时，把你的消息和应用的测量数据发送给 DeepSeek。你的文件不会被上传。
 
+## 卸载
+
+安装过程装的所有东西（Python、PyTorch、各种库、模型、你训练的适配器和日志）都在同一个文件夹里，也就是实验室文件夹。它的位置显示在 **设置 → 存储** 中，卸载前先看一下。
+
+1. 卸载应用。Windows：**设置 → 应用 → 已安装的应用 → Local LLM Lab → 卸载**。macOS：把应用从"应用程序"拖到废纸篓。Linux：删除 AppImage 文件。
+2. 删除实验室文件夹和应用的设置文件夹（里面是设置和加密保存的 DeepSeek key）：
+
+| 系统 | 实验室文件夹（默认） | 设置文件夹 |
+|---|---|---|
+| Windows | `%LOCALAPPDATA%\LocalLLMLab` | `%APPDATA%\Local LLM Lab` |
+| macOS | `~/Library/Application Support/LocalLLMLab` | `~/Library/Application Support/Local LLM Lab` |
+| Linux | `~/.local/share/local-llm-lab` | `~/.config/Local LLM Lab` |
+
+3. 如果你用的是分步安装，第一步会为你的用户账户安装 uv 这个常用工具（在 `~/.local/bin`，并加入 PATH）。一键安装用的是应用自带的 uv。可以保留 uv，也可以按照 [uv 的卸载说明](https://docs.astral.sh/uv/getting-started/installation/#uninstallation) 删除。
+
+<details>
+<summary>用 v0.2.0 或更早的版本安装过？</summary>
+
+这些版本还会在 `~/.local/bin` 留下一个 `python3.12` 快捷方式，在 Windows 上还会留下一条注册表项。分步安装还会把 Python 和 uv 的下载缓存放在 uv 自己的文件夹里。请在卸载 uv 之前运行下面的命令删除它们。如果你在其他项目里也用 uv，请跳过前两行。
+
+Windows（PowerShell）：
+
+```powershell
+uv cache clean
+Remove-Item -Recurse -Force "$(uv python dir)"
+Remove-Item "$HOME\.local\bin\python3.12.exe" -ErrorAction SilentlyContinue
+Get-ChildItem "HKCU:\Software\Python\Astral" -ErrorAction SilentlyContinue | Where-Object PSChildName -like "CPython3.12*" | Remove-Item -Recurse
+```
+
+macOS 和 Linux：
+
+```bash
+uv cache clean
+rm -rf "$(uv python dir)"
+rm -f ~/.local/bin/python3.12
+```
+
+</details>
+
 ## 参考文献
 
 1. Song, Q., Liu, R., Lin, W., et al. (2025). *A Systematic Evaluation of On-Device LLMs: Quantization, Performance, and Resources.* [arXiv:2505.15030](https://arxiv.org/abs/2505.15030)  

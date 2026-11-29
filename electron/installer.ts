@@ -58,7 +58,7 @@ function stageSpecs(installDir: string, hw: HardwareInfo): { build: TorchBuild; 
   const verify = path.join(backendDir(), "local_llm_lab", "verify_torch.py");
 
   const specs: StageSpec[] = [
-    { id: "python", args: ["python", "install", PYTHON_VERSION], downloadBytes: PYTHON_DOWNLOAD, watch: rt, expectGrowth: PYTHON_DOWNLOAD * 3, command: "" },
+    { id: "python", args: ["python", "install", PYTHON_VERSION, "--no-bin", ...(process.platform === "win32" ? ["--no-registry"] : [])], downloadBytes: PYTHON_DOWNLOAD, watch: rt, expectGrowth: PYTHON_DOWNLOAD * 3, command: "" },
     { id: "venv", args: ["venv", "--python", PYTHON_VERSION, path.join(rt, ".venv")], downloadBytes: 0, watch: rt, expectGrowth: 0, command: "" },
     { id: "torch", args: torchArgs, downloadBytes: torchBytes, watch: rt, expectGrowth: torchBytes * UNPACK_FACTOR, command: "" },
     { id: "libs", args: ["pip", "install", "--python", py, "-r", path.join(backendDir(), "requirements.txt")], downloadBytes: LIBS_DOWNLOAD, watch: rt, expectGrowth: LIBS_DOWNLOAD * UNPACK_FACTOR, command: "" },

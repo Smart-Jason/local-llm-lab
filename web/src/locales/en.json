@@ -143,7 +143,7 @@
       "explain": {
         "uv_powershell": "Downloads the official uv installer from astral.sh and runs it. ByPass only applies to this one PowerShell process; your system settings stay the same.",
         "uv_sh": "Downloads the official uv installer from astral.sh and runs it with sh.",
-        "python": "Asks uv to download Python 3.12 and keep it in uv's own folder. Any Python already on your computer is left alone.",
+        "python": "Asks uv to download Python 3.12 into the lab's folder. --no-bin (and on Windows --no-registry) stops it from also adding a python shortcut to your user folder or an entry in the registry, so deleting the lab's folder removes it completely. Any Python already on your computer is left alone.",
         "venv": "Creates an isolated environment in the .venv folder that uses Python 3.12. Whatever you install into it stays inside it.",
         "torch": "--python .venv installs into the environment you just made. When the command ends with --index-url, that address picks the PyTorch build made for your hardware.",
         "libs": "Installs every library listed in requirements.txt into .venv: transformers loads models, peft adds LoRA, fastapi runs the lab's engine, and a few more. The app put this file in the folder for you.",

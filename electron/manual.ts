@@ -63,7 +63,8 @@ export function manualPlan(installDir: string, hw: HardwareInfo): ManualPlan {
     torchBuild: build,
     steps: [
       { id: "uv", command: uvCmd, downloadBytes: 0.02e9 },
-      { id: "python", command: `uv python install ${PYTHON_VERSION}`, downloadBytes: PYTHON_DOWNLOAD },
+      // --no-bin / --no-registry: no python3.12 shortcut in ~/.local/bin and no Windows registry entry, so the folder holds it all.
+      { id: "python", command: `uv python install ${PYTHON_VERSION} --no-bin${process.platform === "win32" ? " --no-registry" : ""}`, downloadBytes: PYTHON_DOWNLOAD },
       { id: "venv", command: `uv venv .venv --python ${PYTHON_VERSION}`, downloadBytes: 0 },
       { id: "torch", command: torchCmd, downloadBytes: TORCH_DOWNLOAD[`${hw.os}-${build}`] ?? 2e9 },
       { id: "libs", command: "uv pip install --python .venv -r requirements.txt", downloadBytes: LIBS_DOWNLOAD },
@@ -163,7 +164,18 @@ export class ManualSetup {
     const uv = await findUserUv();
     const extra = [scope === "lab" ? path.dirname(venvPython(dir)) : null, uv ? path.dirname(uv) : null].filter(Boolean) as string[];
     const PATH = [...extra, process.env.PATH ?? ""].join(path.delimiter);
-    const env: NodeJS.ProcessEnv = { ...process.env, PATH, PYTHONUTF8: "1", NO_COLOR: "1" };
+    const rt = runtimeDir(dir);
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      PATH,
+      PYTHONUTF8: "1",
+      NO_COLOR: "1",
+      // Same as one-click setup: uv keeps its Python and its download cache inside the lab's folder,
+      // so deleting that folder removes everything setup installed.
+      UV_PYTHON_INSTALL_DIR: path.join(rt, "python"),
+      UV_CACHE_DIR: path.join(rt, "cache"),
+      UV_NO_CONFIG: "1",
+    };
     if (scope === "lab") {
       // The same places the lab's engine uses, so files land where the app looks for them.
       Object.assign(env, { VIRTUAL_ENV: path.dirname(path.dirname(venvPython(dir))), HF_HOME: path.join(dir, "models", "hf"), HF_HUB_DISABLE_TELEMETRY: "1", LLL_DATASETS_DIR: datasetsDir() });

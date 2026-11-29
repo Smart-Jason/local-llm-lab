@@ -79,7 +79,7 @@ function plan(): InstallPlan {
   const py = hardware.os === "windows" ? `${dir}\\runtime\\.venv\\Scripts\\python.exe` : `${dir}/runtime/.venv/bin/python`;
   const q = (s: string) => (/\s/.test(s) ? `"${s}"` : s);
   const stages = [
-    { id: "python" as const, downloadBytes: 0.03e9, command: "uv python install 3.12" },
+    { id: "python" as const, downloadBytes: 0.03e9, command: `uv python install 3.12 --no-bin${hardware.os === "windows" ? " --no-registry" : ""}` },
     { id: "venv" as const, downloadBytes: 0, command: `uv venv --python 3.12 ${q(`${dir}/runtime/.venv`)}` },
     { id: "torch" as const, downloadBytes: torchBytes, command: `uv pip install --python ${q(py)} torch==2.14.1${build === "pypi" ? "" : ` --index-url https://download.pytorch.org/whl/${build}`}` },
     { id: "libs" as const, downloadBytes: 0.15e9, command: `uv pip install --python ${q(py)} -r backend/requirements.txt` },
@@ -143,7 +143,7 @@ function manualPlanMock(): ManualPlan {
     torchBuild: p.torchBuild,
     steps: [
       { id: "uv", command: win ? 'powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/0.13.8/install.ps1 | iex"' : "curl -LsSf https://astral.sh/uv/0.13.8/install.sh | sh", downloadBytes: 0.02e9 },
-      { id: "python", command: "uv python install 3.12", downloadBytes: 0.03e9 },
+      { id: "python", command: `uv python install 3.12 --no-bin${hardware.os === "windows" ? " --no-registry" : ""}`, downloadBytes: 0.03e9 },
       { id: "venv", command: "uv venv .venv --python 3.12", downloadBytes: 0 },
       { id: "torch", command: torchCmd, downloadBytes: torch.downloadBytes },
       { id: "libs", command: "uv pip install --python .venv -r requirements.txt", downloadBytes: 0.15e9 },

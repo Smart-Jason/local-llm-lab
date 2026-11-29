@@ -143,7 +143,7 @@
       "explain": {
         "uv_powershell": "從 astral.sh 下載 uv 官方安裝程式並執行。ByPass 只對這一個 PowerShell 處理程序有效，不會變更系統設定。",
         "uv_sh": "從 astral.sh 下載 uv 官方安裝程式，並用 sh 執行。",
-        "python": "讓 uv 下載 Python 3.12，並保存在 uv 自己的資料夾中。電腦上原有的 Python 不受影響。",
+        "python": "讓 uv 把 Python 3.12 下載到實驗室的資料夾裡。--no-bin（Windows 上還有 --no-registry）讓它不要另外在你的使用者目錄裡放一個 python 捷徑、也不要寫入登錄檔，這樣刪掉實驗室資料夾就能徹底刪乾淨。你電腦上原有的 Python 不受影響。",
         "venv": "在 .venv 資料夾中建立一個使用 Python 3.12 的獨立環境。裝進去的東西都只留在這個環境裡。",
         "torch": "--python .venv 表示裝進你剛建立的環境。指令結尾如果有 --index-url，這個網址用來選擇為你的硬體編譯的 PyTorch 版本。",
         "libs": "把 requirements.txt 中列出的函式庫都裝進 .venv：transformers 負責載入模型，peft 提供 LoRA，fastapi 執行實驗室的引擎，還有其他幾個。這個檔案已由應用程式放在資料夾中。",

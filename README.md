@@ -130,6 +130,45 @@ The app starts a local Python engine that does the real work: hardware detection
 
 Models run entirely on your computer. The app only connects to the internet to download models from Hugging Face and, if you use the tutor or the assistant, to send your messages and the app's measurements to DeepSeek. Your files are never uploaded.
 
+## Uninstall
+
+Everything setup installs (Python, PyTorch, the libraries, models, your trained adapters and the logs) lives in one folder, the lab folder. **Settings → Storage** shows where it is; check it before you uninstall.
+
+1. Remove the app. Windows: **Settings → Apps → Installed apps → Local LLM Lab → Uninstall**. macOS: move the app from Applications to the Trash. Linux: delete the AppImage.
+2. Delete the lab folder and the app's settings folder (settings and your encrypted DeepSeek key):
+
+| System | Lab folder (default) | Settings folder |
+|---|---|---|
+| Windows | `%LOCALAPPDATA%\LocalLLMLab` | `%APPDATA%\Local LLM Lab` |
+| macOS | `~/Library/Application Support/LocalLLMLab` | `~/Library/Application Support/Local LLM Lab` |
+| Linux | `~/.local/share/local-llm-lab` | `~/.config/Local LLM Lab` |
+
+3. If you chose step-by-step setup, its first step installed uv as a regular tool for your user account (in `~/.local/bin`, added to your PATH). One-click setup uses its own copy inside the app. Keep uv, or remove it by following [uv's uninstall instructions](https://docs.astral.sh/uv/getting-started/installation/#uninstallation).
+
+<details>
+<summary>Installed with v0.2.0 or earlier?</summary>
+
+Those versions also left a `python3.12` shortcut in `~/.local/bin` and, on Windows, a registry entry. Step-by-step setup also kept Python and uv's download cache in uv's own folders. To remove them, run this before you uninstall uv. If you use uv for other projects, skip the first two lines.
+
+Windows (PowerShell):
+
+```powershell
+uv cache clean
+Remove-Item -Recurse -Force "$(uv python dir)"
+Remove-Item "$HOME\.local\bin\python3.12.exe" -ErrorAction SilentlyContinue
+Get-ChildItem "HKCU:\Software\Python\Astral" -ErrorAction SilentlyContinue | Where-Object PSChildName -like "CPython3.12*" | Remove-Item -Recurse
+```
+
+macOS and Linux:
+
+```bash
+uv cache clean
+rm -rf "$(uv python dir)"
+rm -f ~/.local/bin/python3.12
+```
+
+</details>
+
 ## References
 
 1. Song, Q., Liu, R., Lin, W., et al. (2025). *A Systematic Evaluation of On-Device LLMs: Quantization, Performance, and Resources.* [arXiv:2505.15030](https://arxiv.org/abs/2505.15030)  

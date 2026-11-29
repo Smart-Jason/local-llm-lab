@@ -154,3 +154,11 @@ Example: :models: **Models** → SmolLM2 135M → [[:trend: Train]] → [[!:play
 | `uv` or `hf` is not found | Finish the earlier step first; in Step 0, uv comes from step 1 |
 | API key rejected | Re-enter it in **Settings → AI agents** |
 | Anything else | [[:folder: Open folder]] in **Settings → Storage** and send the team the latest log |
+
+## Uninstall
+
+1. Note the lab folder shown in **Settings → Storage**. It holds everything setup installed: Python, PyTorch, models, adapters and logs.
+2. Uninstall the app, then delete that folder.
+3. If you used step-by-step setup, uv stays installed as a regular tool for your account. Keep it or remove it.
+
+The README on GitHub lists the settings folder for each system and extra cleanup for installs made with v0.2.0 or earlier.
