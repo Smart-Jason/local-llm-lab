@@ -2,7 +2,7 @@
 // The app writes the right command for this machine, guards what is typed, runs it, and then
 // checks the result on its own: it asks the computer what is now true rather than reading the
 // command, so any correct way of doing a step passes.
-import { execFile, spawn, type ChildProcess } from "node:child_process";
+import { execFile, execFileSync, spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -27,6 +27,38 @@ function exec(cmd: string, args: string[], opts: { cwd?: string; timeoutMs?: num
       resolve({ code, stdout: String(stdout), stderr: String(stderr) || (err && !stdout ? String(err.message) : "") });
     });
   });
+}
+
+/** Windows' console code page (GBK on Chinese Windows), which Windows PowerShell and cmd write in. */
+let oemEncoding: string | null = null;
+function consoleEncoding(): string {
+  if (oemEncoding) return oemEncoding;
+  let cp = "";
+  try {
+    cp = execFileSync("reg", ["query", "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Nls\\CodePage", "/v", "OEMCP"], { encoding: "utf8", windowsHide: true }).match(/OEMCP\s+REG_SZ\s+(\d+)/)?.[1] ?? "";
+  } catch {
+    /* keep the default below */
+  }
+  const names: Record<string, string> = { "936": "gbk", "950": "big5", "932": "shift_jis", "949": "euc-kr", "866": "ibm866", "65001": "utf-8" };
+  return (oemEncoding = names[cp] ?? "windows-1252");
+}
+
+/**
+ * Decodes a command's output. uv and Python write UTF-8; Windows PowerShell writes the console code page,
+ * so a stream that turns out not to be UTF-8 is read in that code page from then on.
+ */
+function outputDecoder(): (buf: Buffer) => string {
+  const utf8 = new TextDecoder("utf-8", { fatal: win });
+  let fallback: TextDecoder | null = null;
+  return (buf) => {
+    if (fallback) return fallback.decode(buf, { stream: true });
+    try {
+      return utf8.decode(buf, { stream: true });
+    } catch {
+      fallback = new TextDecoder(consoleEncoding());
+      return fallback.decode(buf, { stream: true });
+    }
+  };
 }
 
 /**
@@ -176,6 +208,9 @@ export class ManualSetup {
       UV_CACHE_DIR: path.join(rt, "cache"),
       UV_NO_CONFIG: "1",
     };
+    // Started from a PowerShell 7 terminal, the app inherits PowerShell 7's module path. Windows PowerShell
+    // (which runs the uv installer) would then load PowerShell 7's modules and fail; without it, it uses its own.
+    if (win) delete env.PSModulePath;
     if (scope === "lab") {
       // The same places the lab's engine uses, so files land where the app looks for them.
       Object.assign(env, { VIRTUAL_ENV: path.dirname(path.dirname(venvPython(dir))), HF_HOME: path.join(dir, "models", "hf"), HF_HUB_DISABLE_TELEMETRY: "1", LLL_DATASETS_DIR: datasetsDir() });
@@ -213,8 +248,9 @@ export class ManualSetup {
     const started = Date.now();
     const child = spawn(outcome.run.program, outcome.run.args, { cwd, env: await this.env(scope), windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
     this.child = child;
+    const decode = outputDecoder();
     const onData = (buf: Buffer) => {
-      for (const seg of buf.toString("utf8").split(/\r?\n/)) {
+      for (const seg of decode(buf).split(/\r?\n/)) {
         // Progress bars redraw one line with \r: show only its latest state, in place.
         const parts = seg.split("\r").filter((x) => x.trim());
         const l = parts[parts.length - 1];
