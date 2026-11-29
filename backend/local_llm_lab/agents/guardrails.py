@@ -117,6 +117,8 @@ DANGEROUS = [
     (r"\brm\s+-[a-z]*r[a-z]*f?\b|\brmdir\s+/s\b|\bdel\s+/[sfq]|\bformat\s+[a-z]:|\bdiskpart\b|\bmkfs\b|\bdd\s+if=", "destructive"),
     (r"(curl|wget|iwr|invoke-webrequest)[^\n|]*\|\s*(ba|z)?sh\b|\biex\b|invoke-expression", "remote-code"),
     (r"\breg(\.exe)?\s+(add|delete)\b|\bchmod\s+(-R\s+)?777\b|set-executionpolicy\s+unrestricted", "system-config"),
+    # Opening up file permissions (Windows ACLs, ownership, world-writable modes).
+    (r"\bicacls\b[^\n]*/(grant|setowner|reset)|\btakeown\b|\bcacls\b|\bset-acl\b|\bchown\s+-R\b|\bchmod\s+(-R\s+)?(a\+w|o\+w|a\+rwx|0?666|0?777)\b", "permissions"),
 ]
 
 
@@ -150,4 +152,4 @@ def redact_commands(text: str) -> tuple[str, list[str]]:
     cleaned = CODE.sub(scrub, text or "")
     if not kinds:
         return text, []
-    return cleaned.rstrip() + "\n\n[Removed a command that needs admin rights or could delete data. This app never runs commands like that.]", kinds
+    return cleaned.rstrip() + "\n\n[Removed a command that needs admin rights, changes permissions or could delete data. This app never runs commands like that.]", kinds
