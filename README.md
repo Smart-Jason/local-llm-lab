@@ -316,7 +316,7 @@ The immediate goal is a reliable, explainable demo of the supported workflow. We
 
 1. Song, Q., Liu, R., Lin, W., et al. (2025). *A Systematic Evaluation of On-Device LLMs: Quantization, Performance, and Resources.* [arXiv:2505.15030](https://arxiv.org/abs/2505.15030)  
    How model size and bits per weight trade off against memory and speed on everyday hardware; informs which model the app recommends for your machine.
-2. Debenedetti, E., Zhang, J., Balunović, M., et al. (2024). *AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents.* NeurIPS 2024, Datasets and Benchmarks Track. [Proceedings](https://proceedings.neurips.cc/paper_files/paper/2024/hash/97091a5177d8dc64b1da8bf3e1f6fb54-Abstract-Datasets_and_Benchmarks_Track.html) · [arXiv:2406.13352](https://arxiv.org/abs/2406.13352)<br>
+2. Debenedetti, E., Zhang, J., Balunović, M., et al. (2024). *AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents.* NeurIPS 2024, Datasets and Benchmarks Track. [arXiv:2406.13352](https://arxiv.org/abs/2406.13352)  
    A benchmark of attacks on, and defenses for, tool-using agents; the same kind of with-and-without-defenses comparison as our red-team test of the assistant.
 3. Ruan, Y., Dong, H., Wang, A., et al. (2023). *Identifying the Risks of LM Agents with an LM-Emulated Sandbox.* [arXiv:2309.15817](https://arxiv.org/abs/2309.15817)  
    Testing risky agent actions with emulated tools; like our unguarded baseline, whose shell tool only records what it would have run.
