@@ -212,7 +212,8 @@ rm -f ~/.local/bin/python3.12
 | 模型執行 | PyTorch 與 Transformers 每次載入一個支援的模型。引擎會選擇 CUDA、Apple MPS 或 CPU。模型版本是固定的，下載的檔案可以與官方公布的雜湊值核對。參見[模型管理](backend/local_llm_lab/models.py)。 |
 | 查看 token | 一個明確寫出的生成迴圈會記錄排名前十的下一個 token 候選，套用所選的溫度，並以串流方式輸出回答。顯示的機率說明的是 token 的選擇，而不是對回答正確與否的把握。參見[生成](backend/local_llm_lab/generate.py)。 |
 | 微調 | PEFT 訓練 LoRA 轉接器，同時保持基礎權重不變。比較功能會對同一個提示詞關閉與開啟轉接器。參見[訓練](backend/local_llm_lab/trainer.py)。 |
-| 智慧代理與教學資料 | LangGraph 把 DeepSeek 和應用程式的工具連接起來。講解助手有八個唯讀工具，操作助手總共有十六個工具。兩者都可以依關鍵字搜尋整理好的知識卡片。參見[智慧代理流程圖](backend/local_llm_lab/agents/graph.py)、[工具](backend/local_llm_lab/agents/tools.py)與[知識卡片](skills/local-llm-lab/knowledge)。 |
+| 智慧代理與教學資料 | LangGraph 把 DeepSeek 和應用程式的工具連接起來。講解助手有八個唯讀工具，操作助手總共有十六個工具。參見[智慧代理流程圖](backend/local_llm_lab/agents/graph.py)與[工具](backend/local_llm_lab/agents/tools.py)。 |
+| Skill 資料夾 | 兩個助手都依照 [skill 資料夾](skills/local-llm-lab)工作。[SKILL.md](skills/local-llm-lab/SKILL.md) 規定了它們如何講解、如何行動、如何拒絕，並附有回答範本；兩個助手啟動時，它的內容會加入它們的指令中。紅隊測試裡沒有防護的對照組不使用它。資料夾裡的十三張[知識卡片](skills/local-llm-lab/knowledge)提供 token、記憶體、LoRA 等主題的背景知識，助手依關鍵字搜尋它們，而不是憑記憶回答。 |
 
 ### 效能數據的含義
 
@@ -239,6 +240,17 @@ rm -f ~/.local/bin/python3.12
 | 尤達說話方式 | 尤達的倒裝語序 | [dvgodoy/yoda_sentences](https://huggingface.co/datasets/dvgodoy/yoda_sentences)（Apache-2.0） |
 | 文言文翻譯 | 把白話文翻譯成文言文 | [xmj2002/Chinese_modern_classical](https://huggingface.co/datasets/xmj2002/Chinese_modern_classical)（Apache-2.0） |
 | 三點式回答（英文、中文） | 用恰好三條重點回答問題 | 本專案使用 DeepSeek 生成，並經過規則檢查篩選 |
+
+### 生成的資料集如何檢查品質
+
+兩個三點式回答資料集是模擬資料：因為找不到合適的公開資料集，我們用 DeepSeek 生成了它們。由於它們要教的習慣可以用規則檢查，資料品質是靠規則保證的，而不是假定的：
+
+- **生成。** 針對 40 個日常話題，DeepSeek 為每個話題寫了 10 個問題與三條重點的回答，每種語言共 400 筆。
+- **規則。** 每一筆都必須通過同樣的檢查：正好三行，每行以 `- ` 開頭；沒有連結、粗體或編號；語言正確；長度不超過限制（英文每條重點不超過 18 個詞，中文不超過 34 個字）。
+- **沒有重疊。** 移除了完全重複與近似重複的問題，並用固定的隨機種子切分訓練集與測試集，所以測試題不會出現在訓練中。
+- **記錄結果。** 每個資料集的 `meta.json`（[英文](datasets/presets/bullets/meta.json)、[中文](datasets/presets/bullets-zh/meta.json)）記錄了所用模型、提示詞、溫度、隨機種子，以及每條規則拒絕了多少筆。英文 400 筆保留了 399 筆（1 筆重點格式不對），中文 400 筆全部保留；每種語言使用 330 筆（訓練 300 筆，測試 30 筆）。
+
+同一條規則也提供了客觀的訓練指標：訓練前後，測試題中恰好三條重點的回答所占的比例（見[訓練與前後比較](#訓練與前後比較)）。這些檢查只針對格式，回答內容沒有經過事實正確性或偏誤的審查；見[負責任的 AI](#負責任的-ai)。
 
 ## 評估與目前的結果
 

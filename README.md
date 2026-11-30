@@ -212,7 +212,8 @@ The app starts a local Python engine that does the real work: hardware detection
 | Model runtime | PyTorch and Transformers load one supported model at a time. The engine selects CUDA, Apple MPS or CPU. Model revisions are pinned, and downloaded files can be checked against their published hashes. See [model management](backend/local_llm_lab/models.py). |
 | Token inspection | An explicit generation loop records the top ten next-token candidates, applies the selected temperature and streams the answer. The displayed probabilities describe token selection, not confidence that an answer is correct. See [generation](backend/local_llm_lab/generate.py). |
 | Fine-tuning | PEFT trains LoRA adapters while keeping the base weights frozen. The comparison turns the adapter off and on for the same prompt. See [training](backend/local_llm_lab/trainer.py). |
-| Agents and teaching material | LangGraph connects DeepSeek to the app's tools. The tutor has eight read tools; the assistant has sixteen tools in total. Both can search the curated knowledge cards by keyword. See the [agent graph](backend/local_llm_lab/agents/graph.py), [tools](backend/local_llm_lab/agents/tools.py) and [knowledge cards](skills/local-llm-lab/knowledge). |
+| Agents and teaching material | LangGraph connects DeepSeek to the app's tools. The tutor has eight read tools; the assistant has sixteen tools in total. See the [agent graph](backend/local_llm_lab/agents/graph.py) and [tools](backend/local_llm_lab/agents/tools.py). |
+| Skill folder | Both agents work from the [skill folder](skills/local-llm-lab). [SKILL.md](skills/local-llm-lab/SKILL.md) sets how they explain, act and refuse, with response templates, and is added to both agents' instructions when they start; the unguarded baseline in the red-team test runs without it. The folder's thirteen [knowledge cards](skills/local-llm-lab/knowledge) give background on tokens, memory, LoRA and other topics, which the agents search by keyword instead of answering from memory. |
 
 ### What the performance numbers mean
 
@@ -239,6 +240,17 @@ These definitions follow the [generation](backend/local_llm_lab/generate.py), [t
 | Yoda speech | Yoda's word order | [dvgodoy/yoda_sentences](https://huggingface.co/datasets/dvgodoy/yoda_sentences) (Apache-2.0) |
 | Classical Chinese | Modern to classical Chinese | [xmj2002/Chinese_modern_classical](https://huggingface.co/datasets/xmj2002/Chinese_modern_classical) (Apache-2.0) |
 | Three bullets (English, Chinese) | Answering in exactly three bullet points | Generated for this project with DeepSeek and filtered by rule-based checks |
+
+### How the generated datasets were checked
+
+The two Three bullets datasets are simulated: no suitable public dataset existed, so we generated them with DeepSeek. Because the habit they teach can be checked by a rule, their quality is enforced rather than assumed:
+
+- **Generation.** For each of 40 everyday topics, DeepSeek wrote 10 questions with three-bullet answers, giving 400 rows per language.
+- **Rules.** Every row had to pass the same checks: exactly three lines, each starting with `- `; no links, bold text or numbering; the right language; and length limits (18 words per bullet in English, 34 characters in Chinese).
+- **No overlap.** Exact and near-duplicate questions were removed, and a fixed seed split the rows into training and test sets, so no test question appears in training.
+- **Recorded results.** Each dataset's `meta.json` ([English](datasets/presets/bullets/meta.json), [Chinese](datasets/presets/bullets-zh/meta.json)) records the model, prompt, temperature, seed and how many rows each rule rejected. English kept 399 of 400 rows (one had a malformed bullet) and Chinese kept all 400; each language uses 330 rows (300 for training, 30 for testing).
+
+The same rule gives an objective training measure: the share of test answers with exactly three bullets, before and after training (see [Training and before-and-after comparison](#training-and-before-and-after-comparison)). These checks cover format only. The answers were not reviewed for factual accuracy or bias; see [Responsible AI](#responsible-ai).
 
 ## Evaluation and current results
 

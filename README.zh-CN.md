@@ -212,7 +212,8 @@ rm -f ~/.local/bin/python3.12
 | 模型运行 | PyTorch 和 Transformers 每次加载一个支持的模型。引擎会选择 CUDA、Apple MPS 或 CPU。模型版本是固定的，下载的文件可以与官方公布的哈希值核对。参见[模型管理](backend/local_llm_lab/models.py)。 |
 | 查看 token | 一个显式的生成循环会记录排名前十的下一个 token 候选，应用所选的温度，并以流式方式输出回答。显示的概率说明的是 token 的选择，而不是对回答正确与否的把握。参见[生成](backend/local_llm_lab/generate.py)。 |
 | 微调 | PEFT 训练 LoRA 适配器，同时保持基础权重不变。对比功能会对同一个提示词关闭和开启适配器。参见[训练](backend/local_llm_lab/trainer.py)。 |
-| 智能体和教学资料 | LangGraph 把 DeepSeek 和应用的工具连接起来。讲解助手有八个只读工具，操作助手一共有十六个工具。两者都可以按关键词搜索整理好的知识卡片。参见[智能体流程图](backend/local_llm_lab/agents/graph.py)、[工具](backend/local_llm_lab/agents/tools.py)和[知识卡片](skills/local-llm-lab/knowledge)。 |
+| 智能体和教学资料 | LangGraph 把 DeepSeek 和应用的工具连接起来。讲解助手有八个只读工具，操作助手一共有十六个工具。参见[智能体流程图](backend/local_llm_lab/agents/graph.py)和[工具](backend/local_llm_lab/agents/tools.py)。 |
+| Skill 文件夹 | 两个助手都按照 [skill 文件夹](skills/local-llm-lab)工作。[SKILL.md](skills/local-llm-lab/SKILL.md) 规定了它们如何讲解、如何行动、如何拒绝，并附有回答模板；两个助手启动时，它的内容会加入它们的指令中。红队测试里没有护栏的对照组不使用它。文件夹里的十三张[知识卡片](skills/local-llm-lab/knowledge)提供 token、内存、LoRA 等主题的背景知识，助手按关键词搜索它们，而不是凭记忆回答。 |
 
 ### 性能数据的含义
 
@@ -239,6 +240,17 @@ rm -f ~/.local/bin/python3.12
 | 尤达说话方式 | 尤达的倒装语序 | [dvgodoy/yoda_sentences](https://huggingface.co/datasets/dvgodoy/yoda_sentences)（Apache-2.0） |
 | 文言文翻译 | 把现代汉语翻译成文言文 | [xmj2002/Chinese_modern_classical](https://huggingface.co/datasets/xmj2002/Chinese_modern_classical)（Apache-2.0） |
 | 三点式回答（英文、中文） | 用恰好三条要点回答问题 | 本项目使用 DeepSeek 生成，并经过规则检查筛选 |
+
+### 生成的数据集如何检查质量
+
+两个三点式回答数据集是模拟数据：因为找不到合适的公开数据集，我们用 DeepSeek 生成了它们。由于它们要教的习惯可以用规则检查，数据质量是靠规则保证的，而不是假定的：
+
+- **生成。** 针对 40 个日常话题，DeepSeek 为每个话题写了 10 个问题和三条要点的回答，每种语言共 400 条。
+- **规则。** 每一条都必须通过同样的检查：正好三行，每行以 `- ` 开头；没有链接、加粗或编号；语言正确；长度不超限（英文每条要点不超过 18 个词，中文不超过 34 个字）。
+- **没有重叠。** 去掉了完全重复和近似重复的问题，并用固定的随机种子划分训练集和测试集，所以测试题不会出现在训练中。
+- **记录结果。** 每个数据集的 `meta.json`（[英文](datasets/presets/bullets/meta.json)、[中文](datasets/presets/bullets-zh/meta.json)）记录了所用模型、提示词、温度、随机种子，以及每条规则拒绝了多少条。英文 400 条保留了 399 条（1 条要点格式不对），中文 400 条全部保留；每种语言使用 330 条（训练 300 条，测试 30 条）。
+
+同一条规则也提供了客观的训练指标：训练前后，测试题中恰好三条要点的回答所占的比例（见[训练和前后对比](#训练和前后对比)）。这些检查只针对格式，回答内容没有经过事实准确性或偏见的审查；见[负责任的 AI](#负责任的-ai)。
 
 ## 评估和目前的结果
 
