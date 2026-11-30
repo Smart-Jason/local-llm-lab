@@ -132,6 +132,8 @@ Intro to AI, Section C, Group 4. Client names and organizational details are omi
 
 The installer is about 130 MB. On first launch you install Python and PyTorch for your hardware (0.3 to 3 GB), either step by step or in one click; the download takes 2 to 5 minutes. The installers are not code-signed yet, which is why your system asks for confirmation the first time.
 
+If you would rather not run the installer, [Manual setup](MANUAL-SETUP.md) explains how to run the app from source, or how to install Python, PyTorch and the model libraries by hand and run inference and LoRA training from the command line.
+
 <details>
 <summary>macOS says the app is damaged</summary>
 
