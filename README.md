@@ -252,7 +252,7 @@ This is a quick comparison rather than a full benchmark suite. For a useful comp
 
 Our TP2 report recorded successful installation and local model execution on Windows, macOS and Linux. The Linux check used a virtual machine without GPU access and ran on CPU. These were initial compatibility checks; complete testing of all models, downloads, agent workflows and outputs across devices remains part of the testing plan.
 
-Those checks do not by themselves validate the new v0.2.0 workflows. The next release check should start from a clean application profile, test both manual and one-click setup, and then follow the manual download, hash-check, inference and training steps. An upgrade with saved setup progress should be tested separately. The Architecture page should also be checked against the components actually installed on each machine.
+Team members then tried the v0.2.0 step-by-step setup on macOS and Windows. Both found that a settings file left from an earlier install could make the app skip setup after the lab folder had been removed; v0.2.1 fixes this. A fresh v0.2.1 install on Windows with an NVIDIA GPU then completed step-by-step setup and a model download by hand. These were informal checks rather than a structured test run. A full release check should still start from a clean application profile on each platform, test both manual and one-click setup, and follow the manual download, hash-check, inference and training steps. An upgrade over an existing installation should be tested separately, and the Architecture page should be checked against the components actually installed on each machine.
 
 ### Training and before-and-after comparison
 
@@ -304,7 +304,7 @@ Model inference and LoRA training run on your computer. Setup downloads runtime 
 
 | Priority | Next step and open concern |
 |---|---|
-| Reliable setup and manual workflows | Test v0.2.0 from a clean application profile on Windows/CUDA, macOS/MPS and Linux/CPU, covering both setup modes, the manual model steps, every preset and the main agent workflows. Check saved progress after an upgrade, interrupted downloads, low disk space and out-of-memory cases. |
+| Reliable setup and manual workflows | Test v0.2.1 from a clean application profile on Windows/CUDA, macOS/MPS and Linux/CPU, covering both setup modes, the manual model steps, every preset and the main agent workflows. Check upgrades over an existing installation, interrupted downloads, low disk space and out-of-memory cases. |
 | Reproducible measurements | Save repeated runs with hardware, model revision, adapter state and settings. Add several prompt lengths and publish the raw logs behind the reported results. |
 | Clearer resource reporting | Add Apple GPU telemetry where feasible and keep unavailable fields explicit. Check model-fit estimates against more machines. |
 | Better evaluation | Review answer quality separately from formatting, expand adversarial tests and measure successful benign tasks. A short user study should check whether people can explain the installed components and interpret the metrics after completing the manual workflow. |
