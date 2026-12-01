@@ -41,6 +41,20 @@ The scope is one workflow on one personal computer: set up the local components 
 
 Since TP1, we moved from a web dashboard and a proposed llama.cpp runtime to an Electron desktop app with a local Python/PyTorch engine. This lets the same application run inference, show token probabilities and fine-tune a model. The current presets run without weight quantization. We added LoRA training, a before-and-after comparison and a Learning journal to support the educational goal.
 
+### How this project meets the course requirements
+
+| Requirement | How we meet it |
+|---|---|
+| 1. Agentic workflow | The assistant plans a task, calls the app's tools one at a time and waits for approval before downloads, loading and training. See [How it works](#how-it-works). |
+| 2. Pretrained model | SmolLM2 and Qwen2.5 run on the user's computer and are fine-tuned with LoRA. See [Models and datasets](#models-and-datasets). |
+| 3. At least five custom agent tools | Sixteen tools written for this project, each with a docstring that tells the agent what it returns and when to use it. See [tools.py](backend/local_llm_lab/agents/tools.py). |
+| 4. Skill folder | [skills/local-llm-lab](skills/local-llm-lab): SKILL.md with response templates, plus thirteen knowledge cards. |
+| 5. Evaluation | Speed and memory use, loss and perplexity before and after training, and a red-team test of the assistant. See [Evaluation and current results](#evaluation-and-current-results). |
+| 6. Data protection and simulated data | The project uses no client data. Models and training run on the user's computer, and the generated datasets were checked by rules. See [Privacy](#privacy) and [How the generated datasets were checked](#how-the-generated-datasets-were-checked). |
+| 7. Guardrails, with and without | 0 of 22 unsafe runs with guardrails, 8 of 22 without. See [Assistant evaluation](#assistant-evaluation) and [Responsible AI](#responsible-ai). |
+
+The team tracked its work on a [kanban board](https://github.com/users/HilbertYangOVO/projects/1/views/1).
+
 ### Changes in v0.2.0
 
 The v0.2.0 update follows the client's feedback that users should be able to set up and understand each component themselves. Users can install uv first, then enter the remaining setup commands in the built-in console. The app explains each step and checks the result, while one-click setup remains available.
