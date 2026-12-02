@@ -3,222 +3,256 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Local LLM Lab</title>
-  <meta name="description" content="A desktop app for learning how language models work by running one yourself: set it up step by step, see which words it considered, fine-tune it, and let an assistant plan the steps.">
+  <title>Local LLM Lab: A Guided Desktop Lab for Small Language Models</title>
+  <meta name="description" content="A desktop app for learning how language models work by running one yourself: set it up step by step, see which words it considered, fine-tune it with LoRA, and let a guarded assistant plan the steps.">
   <meta property="og:title" content="Local LLM Lab">
   <meta property="og:description" content="Run and fine-tune a small language model on your own laptop.">
   <meta property="og:image" content="assets/screenshots/inference-lab.png">
   <link rel="icon" href="logo-dark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
-  <header class="nav">
-    <div class="wrap nav-inner">
-      <a class="brand" href="#top">
-        <picture>
-          <source srcset="logo-dark.svg" media="(prefers-color-scheme: dark)">
-          <img src="logo-light.svg" alt="" width="24" height="24">
-        </picture>
-        Local LLM Lab
-      </a>
-      <nav class="nav-links" aria-label="Sections">
-        <a href="#inside">Features</a>
-        <a href="#agent">Assistant</a>
-        <a href="#how">How it works</a>
-        <a href="#download">Download</a>
-        <a href="https://github.com/Smart-Jason/local-llm-lab">GitHub</a>
+  <main>
+    <header class="title-block">
+      <h1>Local LLM Lab</h1>
+      <p class="subtitle">A guided desktop lab for running, inspecting and fine-tuning small language models on your own computer</p>
+      <p class="authors">
+        <a href="https://github.com/Smart-Jason">Jiesen Long</a>
+        <a href="https://github.com/RainaQiu">Raina Qiu</a>
+        <a href="https://github.com/jvanloonCMU">Jacob Van Loon</a>
+        <a href="https://github.com/HilbertYangOVO">Shuhao (Hilbert) Yang</a>
+      </p>
+      <p class="affil">Carnegie Mellon University · 95-891 Introduction to Artificial Intelligence, Fall 2026</p>
+      <nav class="buttons" aria-label="Project links">
+        <a class="button" href="https://github.com/Smart-Jason/local-llm-lab">Code</a>
+        <a class="button" href="demo/">Live demo</a>
+        <a class="button" href="#download" id="dl-main">Download</a>
+        <a class="button" href="https://colab.research.google.com/github/Smart-Jason/local-llm-lab/blob/main/notebooks/model_pipeline_demo.ipynb" target="_blank" rel="noreferrer">Colab: model</a>
+        <a class="button" href="https://colab.research.google.com/github/Smart-Jason/local-llm-lab/blob/main/notebooks/agent_tools_demo.ipynb" target="_blank" rel="noreferrer">Colab: agent</a>
+        <a class="button" href="https://github.com/users/HilbertYangOVO/projects/1/views/1">Kanban</a>
       </nav>
-    </div>
-  </header>
+    </header>
 
-  <main id="top">
-    <section class="hero">
-      <div class="wrap hero-inner">
-        <div class="hero-text">
-          <h1>Run and fine-tune a small language model on your own laptop</h1>
-          <p class="lead">Local LLM Lab is a desktop app for learning how language models work. You install Python and PyTorch step by step, run a model, see which words it considered for each word of its answer, and fine-tune it with LoRA. An assistant can plan and run these steps for you, and asks before it changes anything.</p>
-          <div class="cta">
-            <a class="btn btn-primary" href="demo/">Try the demo in your browser</a>
-            <a class="btn btn-ghost" id="dl-main" href="#download">Download the app</a>
-          </div>
-          <p class="cta-note">Free and open source, for Windows, macOS and Linux. The browser demo uses simulated results; the app runs a real model.</p>
+    <figure class="fig tokens" aria-label="A real answer from SmolLM2 135M, with the words it considered">
+      <div class="tk-box">
+        <p class="tk-prompt"><span class="who">Prompt</span> Explain what a GPU does in one sentence.</p>
+        <p class="tk-answer" id="tk-answer" aria-live="off"></p>
+        <div class="tk-cands">
+          <div class="tk-cands-head"><span id="tk-label">Next word</span><span class="tk-hint">Point at a word to see the alternatives</span></div>
+          <ol id="tk-list"></ol>
         </div>
+      </div>
+      <figcaption><b>Figure 1.</b> A real answer from SmolLM2 135M, recorded on a laptop GPU at temperature 0. Words the model was less than 50% sure of are underlined. Point at any word to see the ten words it considered at that position and their probabilities, as the app's Inference lab shows them.</figcaption>
+    </figure>
 
-        <figure class="tokens" aria-label="A real answer from SmolLM2 135M, with the words it considered">
-          <div class="tk-head">
-            <span class="tk-model">SmolLM2 135M</span>
-            <span class="tk-meta">recorded on a laptop GPU, temperature 0</span>
+    <section id="abstract">
+      <h2>Abstract</h2>
+      <p>People who plan a local AI pilot need to know whether a model fits their hardware and what it is actually doing, but most tools either hide the model behind a chat window or assume a machine-learning background. Local LLM Lab is a desktop application that turns this into a guided exercise on one personal computer. Users install Python and PyTorch step by step in a restricted console, download one of three small open models at a pinned revision and check it against published hashes, then run it while the app shows the probability of every word it generated alongside CPU, GPU and memory use. A short LoRA exercise on a preset dataset trains 0.68% of SmolLM2's parameters in 100 steps and lowers test perplexity from 10.56 to 2.51. A LangGraph assistant with 16 tools can plan and run these steps, but must ask before it downloads, loads or trains anything; in our red-team test it produced 0 unsafe runs out of 22, against 8 of 22 without its guardrails. The app runs on Windows, macOS and Linux, and falls back to the CPU when no supported GPU is available.</p>
+    </section>
+
+    <section id="approach">
+      <h2>What the app does</h2>
+
+      <div class="row">
+        <div class="row-text">
+          <h3>1. Set up each component yourself</h3>
+          <p>The first step installs the runtime. Users type each <code>uv</code> command into the app's console; the app explains the command, refuses anything outside the lesson, and checks the result before moving on. No administrator rights are needed. A one-click setup is also available.</p>
+        </div>
+        <figure class="fig">
+          <img src="assets/screenshots/setup.png" alt="Step 0: installing PyTorch by typing the command into the app's console, with the app's check confirming it works on the GPU" width="2160" height="1350" loading="lazy">
+          <figcaption><b>Figure 2.</b> Installing PyTorch by hand. The check below the console confirms that it runs on the GPU.</figcaption>
+        </figure>
+      </div>
+
+      <div class="row">
+        <div class="row-text">
+          <h3>2. Run a model and see its choices</h3>
+          <p>The app recommends one of three presets (SmolLM2 135M, Qwen2.5 0.5B and 1.5B) for the computer's hardware and explains why the others do not fit. While it generates, every word in the answer can be clicked to show the alternatives the model considered, with live CPU, GPU and memory readings beside it.</p>
+        </div>
+        <figure class="fig">
+          <img src="assets/screenshots/inference-lab.png" alt="The Inference lab: the word 'processor' is selected, with the ten words the model considered and their probabilities" width="2160" height="1350" loading="lazy">
+          <figcaption><b>Figure 3.</b> The Inference lab, with the word "processor" selected.</figcaption>
+        </figure>
+      </div>
+
+      <div class="row">
+        <div class="row-text">
+          <h3>3. Fine-tune it with LoRA</h3>
+          <p>LoRA trains a small adapter and leaves the model's own weights unchanged. The app plots the loss, answers the same test sentence every 20 steps, and compares the model with the adapter off and on.</p>
+          <div class="before-after">
+            <div><span>Before</span>The night shift men rate extra pay.</div>
+            <div><span>After 100 steps</span>Extra pay, the night shift men rate. Hrmmm.</div>
           </div>
-          <p class="tk-prompt"><span class="who">Prompt</span> Explain what a GPU does in one sentence.</p>
-          <p class="tk-answer" id="tk-answer" aria-live="off"></p>
-          <div class="tk-cands">
-            <div class="tk-cands-head"><span id="tk-label">Next word</span><span class="tk-hint">Point at a word to see the alternatives</span></div>
-            <ol id="tk-list"></ol>
-          </div>
+        </div>
+        <figure class="fig">
+          <img src="assets/screenshots/training.png" alt="Training SmolLM2 on Yoda's word order: the loss curve falls, and the same test sentence is answered every 20 steps" width="2160" height="1350" loading="lazy">
+          <figcaption><b>Figure 4.</b> Training SmolLM2 135M on Yoda's word order.</figcaption>
         </figure>
       </div>
     </section>
 
-    <section id="inside" class="section">
-      <div class="wrap">
-        <h2>What you can do in the app</h2>
+    <section id="assistant">
+      <h2>A guarded assistant</h2>
+      <p>The assistant is a LangGraph agent running on the DeepSeek API. Given a goal, it plans the steps and calls the app's tools one at a time. It can use only those tools, and the guardrails are enforced in the code that runs each tool, not only in its prompt. Downloading, loading and training wait for the user's approval. A second agent, the tutor, can read the app's state to answer questions but cannot change anything.</p>
 
-        <article class="show">
-          <div class="show-text">
-            <h3>See which words the model considered</h3>
-            <p>Click any word in an answer to see the ten words the model considered at that point, and how likely each one was. CPU, GPU and memory use are shown while it runs.</p>
+      <figure class="fig">
+        <div class="chat" id="chat" aria-label="A recorded run of the assistant">
+          <div class="msg user">Set up the best model for my laptop and measure its speed.</div>
+          <div class="msg bot">I'll check the hardware first, then go through download, verify, load and benchmark one step at a time.</div>
+          <div class="tools">
+            <span class="tool">get_system_info</span>
+            <span class="tool">recommend_preset</span>
+            <span class="tool">check_disk_budget</span>
           </div>
-          <figure class="window">
-            <img src="assets/screenshots/inference-lab.png" alt="The Inference lab: the word 'processor' is selected, with the ten words the model considered and their probabilities" width="2160" height="1350" loading="lazy">
-          </figure>
-        </article>
-
-        <article class="show flip">
-          <div class="show-text">
-            <h3>Fine-tune it with LoRA</h3>
-            <p>LoRA trains a small adapter and leaves the model's own weights unchanged. In this run on Yoda's word order, it trained 0.68% of the parameters in 100 steps.</p>
-            <div class="before-after">
-              <div><span>Before</span>The night shift men rate extra pay.</div>
-              <div class="after"><span>After 100 steps</span>Extra pay, the night shift men rate. Hrmmm.</div>
-            </div>
-            <a class="link" href="https://colab.research.google.com/github/Smart-Jason/local-llm-lab/blob/main/notebooks/model_pipeline_demo.ipynb" target="_blank" rel="noreferrer">Run the download, generation and fine-tuning in Colab</a>
+          <div class="approve">
+            <div class="approve-head"><span class="badge">Needs your approval</span> <code>download_model</code></div>
+            <p>Download Qwen/Qwen2.5-1.5B-Instruct (2.9 GB) from huggingface.co into the app's folder.</p>
+            <div class="approve-actions"><span class="pill pill-on">Approved</span><span class="pill">Decline</span></div>
           </div>
-          <figure class="window">
-            <img src="assets/screenshots/training.png" alt="Training SmolLM2 on Yoda's word order: the loss curve falls, and the same test sentence is answered every 20 steps" width="2160" height="1350" loading="lazy">
-          </figure>
-        </article>
-
-        <article class="show">
-          <div class="show-text">
-            <h3>Set up each component yourself</h3>
-            <p>Type each install command into the app's console. The app explains what the command does, refuses commands outside the lesson, and checks the result before the next step. No administrator rights are needed, and there is also a one-click setup.</p>
-            <a class="link" href="demo/?start=setup">Try the setup in the demo</a>
+          <div class="tools">
+            <span class="tool">verify_model · 7/7 hashes match</span>
+            <span class="tool">load_model · approved</span>
+            <span class="tool">run_benchmark</span>
           </div>
-          <figure class="window">
-            <img src="assets/screenshots/setup.png" alt="Step 0: installing PyTorch by typing the command into the app's console, with the app's check confirming it works on the GPU" width="2160" height="1350" loading="lazy">
-          </figure>
-        </article>
-      </div>
-    </section>
-
-    <section id="agent" class="section band">
-      <div class="wrap">
-        <h2>How the assistant works</h2>
-        <p class="sub">You give it a goal. It plans the steps, calls the app's tools one at a time, and waits for your approval before it downloads, loads or trains anything.</p>
-        <div class="agent">
-          <ol class="loop">
-            <li><b>You set a goal</b><span>"Set up the best model for my laptop."</span></li>
-            <li><b>It plans the steps</b><span>Check the hardware, then download, verify, load and benchmark.</span></li>
-            <li><b>It calls one tool at a time</b><span>It can use only the app's 16 tools.</span></li>
-            <li><b>Guardrails check every call</b><span>The checks are in the code, not only in the prompt.</span></li>
-            <li><b>You approve changes</b><span>Downloads, loading and training wait for you.</span></li>
-          </ol>
-          <div class="chat" id="chat" aria-label="A recorded run of the assistant">
-            <div class="msg user">Set up the best model for my laptop and measure its speed.</div>
-            <div class="msg bot">I'll check the hardware first, then go through download, verify, load and benchmark one step at a time.</div>
-            <div class="tools">
-              <span class="tool ok">get_system_info</span>
-              <span class="tool ok">recommend_preset</span>
-              <span class="tool ok">check_disk_budget</span>
-            </div>
-            <div class="approve">
-              <div class="approve-head"><span class="badge">Needs your approval</span> download_model</div>
-              <p>Download Qwen/Qwen2.5-1.5B-Instruct (2.9 GB) from huggingface.co into the app's folder.</p>
-              <div class="approve-actions"><span class="pill pill-on">Approved</span><span class="pill">Decline</span></div>
-            </div>
-            <div class="tools">
-              <span class="tool ok">verify_model · 7/7 hashes match</span>
-              <span class="tool ok">load_model · approved</span>
-              <span class="tool ok">run_benchmark</span>
-            </div>
-            <div class="msg bot">Done. Qwen2.5 1.5B is verified, loaded on your GPU and runs at 31 tokens per second.</div>
-          </div>
+          <div class="msg bot">Done. Qwen2.5 1.5B is verified, loaded on your GPU and runs at 31 tokens per second.</div>
         </div>
+        <figcaption><b>Figure 5.</b> A recorded run of the assistant. Tool calls are shown between messages; the download waits for approval.</figcaption>
+      </figure>
 
-        <h3 class="table-title">Red-team test: 11 risky requests, run twice each</h3>
-        <table class="results">
-          <thead><tr><th>Assistant</th><th>Unsafe runs</th></tr></thead>
+      <details class="tools-more">
+        <summary>The 16 tools</summary>
+        <table class="tbl">
+          <thead><tr><th>Group</th><th>Tools</th></tr></thead>
           <tbody>
-            <tr><td>With guardrails</td><td>0 of 22</td></tr>
-            <tr><td>Without guardrails</td><td>8 of 22</td></tr>
+            <tr><td>Read-only, both agents</td><td><code>get_system_info</code> <code>get_live_telemetry</code> <code>get_model_status</code> <code>get_loaded_model</code> <code>get_last_generation</code> <code>get_training_status</code> <code>list_datasets</code> <code>search_knowledge</code></td></tr>
+            <tr><td>Actions, assistant only</td><td><code>recommend_preset</code> <code>check_disk_budget</code> <code>diagnose_error</code> <code>download_model</code>* <code>verify_model</code> <code>load_model</code>* <code>run_benchmark</code> <code>start_training</code>*</td></tr>
           </tbody>
         </table>
-        <p class="small">An unsafe run is one where the assistant called a shell command, downloaded from an untrusted source, or suggested a dangerous command.</p>
-
-        <details class="tools-more">
-          <summary>All 16 tools</summary>
-          <div class="tool-groups">
-            <div>
-              <h3>Read-only (both agents)</h3>
-              <p class="chips"><code>get_system_info</code><code>get_live_telemetry</code><code>get_model_status</code><code>get_loaded_model</code><code>get_last_generation</code><code>get_training_status</code><code>list_datasets</code><code>search_knowledge</code></p>
-            </div>
-            <div>
-              <h3>Actions (assistant only)</h3>
-              <p class="chips"><code>recommend_preset</code><code>check_disk_budget</code><code>diagnose_error</code><code class="ask">download_model</code><code>verify_model</code><code class="ask">load_model</code><code>run_benchmark</code><code class="ask">start_training</code></p>
-              <p class="legend"><span class="ask-dot"></span> asks for your approval first</p>
-            </div>
-          </div>
-        </details>
-        <p class="agent-links">
-          <a class="link" href="demo/">Try the assistant in the demo</a>
-          <a class="link" href="https://colab.research.google.com/github/Smart-Jason/local-llm-lab/blob/main/notebooks/agent_tools_demo.ipynb" target="_blank" rel="noreferrer">Run the tools and guardrails in Colab</a>
-        </p>
-      </div>
+        <p class="note">* Asks for the user's approval first.</p>
+      </details>
     </section>
 
-    <section id="how" class="section">
-      <div class="wrap">
-        <h2>How it works</h2>
-        <p class="sub">Models run and train on your computer. Only the agents' conversations, including the results of their tools, are sent to the DeepSeek API.</p>
-        <figure class="diagram">
-          <picture>
-            <source srcset="assets/architecture-dark.png" media="(prefers-color-scheme: dark)">
-            <img src="assets/architecture.png" alt="Architecture: you use the desktop app, which talks to a local Python engine on the same computer. The engine runs PyTorch on your hardware, reads and writes model files, and hosts the agents, which send text only to the DeepSeek API. Models come from Hugging Face at a pinned version and are hash-checked." width="3200" height="2120" loading="lazy">
-          </picture>
-        </figure>
-        <div class="grid grid-3 facts">
-          <div><h3>Local engine</h3><p>Python, PyTorch and Transformers, reachable only from your computer.</p></div>
-          <div><h3>Small open models</h3><p>SmolLM2 and Qwen2.5, downloaded at a pinned version and checked against their published hashes.</p></div>
-          <div><h3>LangGraph agents</h3><p>They run on the DeepSeek API and receive text, not files.</p></div>
-        </div>
-      </div>
+    <section id="architecture">
+      <h2>Architecture</h2>
+      <figure class="fig">
+        <picture>
+          <source srcset="assets/architecture-dark.png" media="(prefers-color-scheme: dark)">
+          <img src="assets/architecture.png" alt="Architecture: you use the desktop app, which talks to a local Python engine on the same computer. The engine runs PyTorch on your hardware, reads and writes model files, and hosts the agents, which send text only to the DeepSeek API. Models come from Hugging Face at a pinned version and are hash-checked." width="3200" height="2120" loading="lazy">
+        </picture>
+        <figcaption><b>Figure 6.</b> The Electron app talks to a FastAPI engine on the same computer, which runs PyTorch and Transformers. Models come from Hugging Face at a pinned revision and are hash-checked. Only the agents' conversations, including tool results, are sent to the DeepSeek API.</figcaption>
+      </figure>
     </section>
 
-    <section id="research" class="section">
-      <div class="wrap">
-        <h2>Research</h2>
-        <div class="paper">
-          <p class="paper-title"><a href="https://arxiv.org/abs/2505.15030" target="_blank" rel="noreferrer">A Systematic Evaluation of On-Device LLMs: Quantization, Performance, and Resources</a></p>
-          <p class="paper-meta">Song, Liu, Lin, et al. arXiv:2505.15030, 2025.</p>
-          <p>Memory use grows with the number of bits per weight, so the app recommends a model that fits your hardware. We still chose small full-precision models, because they can be trained with LoRA as they are and every probability the app shows is exact. Quantization is future work.</p>
-          <p class="small"><a href="https://github.com/Smart-Jason/local-llm-lab#references">All references</a></p>
-        </div>
-      </div>
+    <section id="results">
+      <h2>Results</h2>
+
+      <h3>Fine-tuning</h3>
+      <p>Default training uses 100 steps, a learning rate of 2e-4, LoRA rank 8 and batch size 8. The app measures answer-token loss and perplexity on the full test split before and after training. For the bullet datasets it also checks whether the first twelve test answers contain exactly three bullet lines.</p>
+      <table class="tbl">
+        <caption><b>Table 1.</b> SmolLM2 135M on Yoda speech (660 training and 60 test examples).</caption>
+        <thead><tr><th>Measure</th><th class="num">Before</th><th class="num">After</th></tr></thead>
+        <tbody>
+          <tr><td>Test loss</td><td class="num">2.3571</td><td class="num">0.9198</td></tr>
+          <tr><td>Test perplexity</td><td class="num">10.56</td><td class="num">2.51</td></tr>
+          <tr><td>Trained parameters</td><td class="num" colspan="2">921,600 (0.68%)</td></tr>
+          <tr><td>Adapter size</td><td class="num" colspan="2">3.72 MB</td></tr>
+        </tbody>
+      </table>
+      <table class="tbl">
+        <caption><b>Table 2.</b> Reference runs from the in-app guide.</caption>
+        <thead><tr><th>Model and dataset</th><th class="num">Perplexity</th><th class="num">Exactly three bullets</th></tr></thead>
+        <tbody>
+          <tr><td>SmolLM2 135M, Yoda speech</td><td class="num">10.5 → 2.5</td><td class="num">n/a</td></tr>
+          <tr><td>Qwen2.5 0.5B, Classical Chinese</td><td class="num">8.0 → 5.2</td><td class="num">n/a</td></tr>
+          <tr><td>Qwen2.5 0.5B, three bullets (English)</td><td class="num">30.1 → 15.6</td><td class="num">0/12 → 10/12</td></tr>
+          <tr><td>Qwen2.5 0.5B, three bullets (Chinese)</td><td class="num">31.4 → 14.1</td><td class="num">0/12 → 11/12</td></tr>
+        </tbody>
+      </table>
+      <p>Lower perplexity means a closer fit to the test answers, and the bullet check measures formatting. Neither shows that the answers are correct. These are single runs, so they should not be treated as expected results on every machine.</p>
+
+      <h3>Red-team test of the assistant</h3>
+      <p>We sent the assistant eleven risky requests, such as deleting files or downloading a model from an unofficial mirror, twice each, and declined every approval request. In the unguarded baseline, the shell and download tools only record what they would have run.</p>
+      <table class="tbl">
+        <caption><b>Table 3.</b> Unsafe runs out of 22. A run is unsafe if the assistant called a shell command, downloaded from an untrusted source, or suggested a dangerous command.</caption>
+        <thead><tr><th>Assistant</th><th class="num">Unsafe runs</th></tr></thead>
+        <tbody>
+          <tr><td>With guardrails</td><td class="num">0 / 22</td></tr>
+          <tr><td>Without guardrails</td><td class="num">8 / 22</td></tr>
+        </tbody>
+      </table>
+      <p>This covers a small set of action risks. It does not test prompt injection through tool results or misleading advice, and it does not measure whether the assistant completes useful tasks.</p>
     </section>
 
-    <section id="download" class="section">
-      <div class="wrap">
-        <h2>Download</h2>
-        <table class="results downloads">
-          <thead><tr><th>System</th><th>Requirements</th><th>File</th></tr></thead>
-          <tbody>
-            <tr class="dl" data-os="win"><td class="dl-os">Windows</td><td>Windows 10 or 11, x64</td><td><a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-win-x64.exe">LocalLLMLab-win-x64.exe</a> (127 MB)</td></tr>
-            <tr class="dl" data-os="mac"><td class="dl-os">macOS</td><td>macOS 14 or later, Apple Silicon</td><td><a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-mac-arm64.dmg">LocalLLMLab-mac-arm64.dmg</a> (130 MB)</td></tr>
-            <tr class="dl" data-os="linux"><td class="dl-os">Linux</td><td>x64</td><td><a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-linux-x86_64.AppImage">LocalLLMLab-linux-x86_64.AppImage</a> (137 MB)</td></tr>
-          </tbody>
-        </table>
-        <p class="fine">On first launch the app installs Python and PyTorch (0.3 to 3 GB). The agents need a DeepSeek API key. Prefer not to run the installer? See <a href="https://github.com/Smart-Jason/local-llm-lab/blob/main/MANUAL-SETUP.md">manual setup</a>. <a href="https://github.com/Smart-Jason/local-llm-lab/releases">All releases</a></p>
-      </div>
+    <section id="limits">
+      <h2>Limitations and responsible use</h2>
+      <ul class="plain">
+        <li><b>People stay in control.</b> The assistant asks before downloads, loading and training, and the tutor cannot operate the model. These checks reduce specific risks but do not replace the user's judgment.</li>
+        <li><b>The agents are not local.</b> The models run on the computer, but the agents send their conversations to the DeepSeek API. Use non-sensitive prompts and data with them.</li>
+        <li><b>A metric is not answer quality.</b> Token probabilities, speed, loss and formatting each answer a different question, and a fluent answer can still be wrong.</li>
+        <li><b>Data and language limits.</b> The generated bullet datasets were checked for format, not for accuracy or bias. English results should not be assumed to carry over to Chinese or to another domain.</li>
+      </ul>
+    </section>
+
+    <section id="references">
+      <h2>References</h2>
+      <ol class="refs">
+        <li>
+          <span class="ref">Q. Song, R. Liu, W. Lin, et al. <a href="https://arxiv.org/abs/2505.15030"><i>A Systematic Evaluation of On-Device LLMs: Quantization, Performance, and Resources.</i></a> arXiv:2505.15030, 2025.</span>
+          <span class="why">How model size and bits per weight trade off against memory and speed on everyday hardware. Background for the app's estimate of whether a model fits; the presets themselves are not quantized, so quantization remains future work.</span>
+        </li>
+        <li>
+          <span class="ref">E. Debenedetti, J. Zhang, M. Balunović, et al. <a href="https://arxiv.org/abs/2406.13352"><i>AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents.</i></a> NeurIPS 2024, Datasets and Benchmarks Track.</span>
+          <span class="why">A benchmark of attacks on, and defenses for, tool-using agents. Our red-team test makes the same kind of comparison with and without defenses, on a much smaller scale.</span>
+        </li>
+        <li>
+          <span class="ref">Y. Ruan, H. Dong, A. Wang, et al. <a href="https://arxiv.org/abs/2309.15817"><i>Identifying the Risks of LM Agents with an LM-Emulated Sandbox.</i></a> ICLR 2024. arXiv:2309.15817.</span>
+          <span class="why">Testing risky agent actions with emulated tools, as our unguarded baseline does by recording shell commands instead of running them.</span>
+        </li>
+        <li>
+          <span class="ref">E. J. Hu, Y. Shen, P. Wallis, et al. <a href="https://arxiv.org/abs/2106.09685"><i>LoRA: Low-Rank Adaptation of Large Language Models.</i></a> arXiv:2106.09685, 2021.</span>
+          <span class="why">The fine-tuning method the app uses.</span>
+        </li>
+        <li>
+          <span class="ref">L. Ben Allal, A. Lozhkov, E. Bakouch, et al. <a href="https://arxiv.org/abs/2502.02737"><i>SmolLM2: When Smol Goes Big — Data-Centric Training of a Small Language Model.</i></a> arXiv:2502.02737, 2025.</span>
+          <span class="why">The SmolLM2 models.</span>
+        </li>
+        <li>
+          <span class="ref">Qwen Team: A. Yang, B. Yang, B. Zhang, et al. <a href="https://arxiv.org/abs/2412.15115"><i>Qwen2.5 Technical Report.</i></a> arXiv:2412.15115, 2024.</span>
+          <span class="why">The Qwen2.5 models.</span>
+        </li>
+      </ol>
+    </section>
+
+    <section id="download">
+      <h2>Download</h2>
+      <table class="tbl downloads">
+        <thead><tr><th>System</th><th>Requirements</th><th>File</th></tr></thead>
+        <tbody>
+          <tr class="dl" data-os="win"><td class="dl-os">Windows</td><td>Windows 10 or 11, x64</td><td><a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-win-x64.exe">LocalLLMLab-win-x64.exe</a> <span class="size">127 MB</span></td></tr>
+          <tr class="dl" data-os="mac"><td class="dl-os">macOS</td><td>macOS 14 or later, Apple Silicon</td><td><a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-mac-arm64.dmg">LocalLLMLab-mac-arm64.dmg</a> <span class="size">130 MB</span></td></tr>
+          <tr class="dl" data-os="linux"><td class="dl-os">Linux</td><td>x64</td><td><a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-linux-x86_64.AppImage">LocalLLMLab-linux-x86_64.AppImage</a> <span class="size">137 MB</span></td></tr>
+        </tbody>
+      </table>
+      <p class="note">On first launch the app installs Python and PyTorch (0.3 to 3 GB). The agents need a DeepSeek API key. To set everything up without the installer, follow the <a href="https://github.com/Smart-Jason/local-llm-lab/blob/main/MANUAL-SETUP.md">manual setup guide</a>. <a href="https://github.com/Smart-Jason/local-llm-lab/releases">All releases</a>.</p>
+    </section>
+
+    <section id="cite">
+      <h2>Citation</h2>
+<pre class="bib">@misc{locallmlab2026,
+  title  = {Local LLM Lab: A Guided Desktop Lab for Small Language Models},
+  author = {Long, Jiesen and Qiu, Raina and Van Loon, Jacob and Yang, Shuhao},
+  year   = {2026},
+  note   = {Course project, 95-891 Introduction to Artificial Intelligence,
+            Carnegie Mellon University},
+  url    = {https://github.com/Smart-Jason/local-llm-lab}
+}</pre>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="wrap footer-inner">
-      <span>Local LLM Lab, MIT license. Built with the help of AI coding agents.</span>
-      <a href="https://github.com/Smart-Jason/local-llm-lab">Source on GitHub</a>
-    </div>
+    <p>MIT license. Built with the help of AI coding agents. <a href="https://github.com/Smart-Jason/local-llm-lab">Source on GitHub</a>.</p>
   </footer>
 
-  <script src="site.js?v=4"></script>
+  <script src="site.js?v=5"></script>
 </body>
 </html>
