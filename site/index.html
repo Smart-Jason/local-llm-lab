@@ -4,14 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Local LLM Lab</title>
-  <meta name="description" content="A desktop app for learning how language models work by running one yourself: set it up step by step, watch it choose each word, fine-tune it, and let an AI assistant plan the steps.">
+  <meta name="description" content="A desktop app for learning how language models work by running one yourself: set it up step by step, see which words it considered, fine-tune it, and let an assistant plan the steps.">
   <meta property="og:title" content="Local LLM Lab">
-  <meta property="og:description" content="See inside a language model while it runs and trains on your laptop.">
+  <meta property="og:description" content="Run and fine-tune a small language model on your own laptop.">
   <meta property="og:image" content="assets/screenshots/inference-lab.png">
   <link rel="icon" href="logo-dark.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,20 +17,17 @@
       <a class="brand" href="#top">
         <picture>
           <source srcset="logo-dark.svg" media="(prefers-color-scheme: dark)">
-          <img src="logo-light.svg" alt="" width="28" height="28">
+          <img src="logo-light.svg" alt="" width="24" height="24">
         </picture>
         Local LLM Lab
       </a>
       <nav class="nav-links" aria-label="Sections">
-        <a href="#inside">Inside</a>
-        <a href="#agent">Agent</a>
+        <a href="#inside">Features</a>
+        <a href="#agent">Assistant</a>
         <a href="#how">How it works</a>
         <a href="#download">Download</a>
+        <a href="https://github.com/Smart-Jason/local-llm-lab">GitHub</a>
       </nav>
-      <a class="btn btn-ghost btn-sm" href="https://github.com/Smart-Jason/local-llm-lab" target="_blank" rel="noreferrer">
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-        GitHub
-      </a>
     </div>
   </header>
 
@@ -41,26 +35,24 @@
     <section class="hero">
       <div class="wrap hero-inner">
         <div class="hero-text">
-          <p class="eyebrow"><span class="dot"></span> Open source · Windows, macOS and Linux</p>
-          <h1>See inside a language model <em>while it thinks.</em></h1>
-          <p class="lead">Run a small language model on your own laptop and watch what it does: every word it weighs, every training step, every layer of the stack.</p>
+          <h1>Run and fine-tune a small language model on your own laptop</h1>
+          <p class="lead">Local LLM Lab is a desktop app for learning how language models work. You install Python and PyTorch step by step, run a model, see which words it considered for each word of its answer, and fine-tune it with LoRA. An assistant can plan and run these steps for you, and asks before it changes anything.</p>
           <div class="cta">
-            <a class="btn btn-primary" href="demo/">Try the interactive demo <span aria-hidden="true">→</span></a>
+            <a class="btn btn-primary" href="demo/">Try the demo in your browser</a>
             <a class="btn btn-ghost" id="dl-main" href="#download">Download the app</a>
           </div>
-          <p class="cta-note">The demo is simulated in your browser. The app runs a real model.</p>
+          <p class="cta-note">Free and open source, for Windows, macOS and Linux. The browser demo uses simulated results; the app runs a real model.</p>
         </div>
 
         <figure class="tokens" aria-label="A real answer from SmolLM2 135M, with the words it considered">
           <div class="tk-head">
-            <span class="live"></span>
             <span class="tk-model">SmolLM2 135M</span>
-            <span class="tk-meta">recorded on a laptop GPU · temperature 0</span>
+            <span class="tk-meta">recorded on a laptop GPU, temperature 0</span>
           </div>
-          <p class="tk-prompt"><span class="who">You</span> Explain what a GPU does in one sentence.</p>
+          <p class="tk-prompt"><span class="who">Prompt</span> Explain what a GPU does in one sentence.</p>
           <p class="tk-answer" id="tk-answer" aria-live="off"></p>
           <div class="tk-cands">
-            <div class="tk-cands-head"><span id="tk-label">Next word</span><span class="tk-hint">hover any word</span></div>
+            <div class="tk-cands-head"><span id="tk-label">Next word</span><span class="tk-hint">Point at a word to see the alternatives</span></div>
             <ol id="tk-list"></ol>
           </div>
         </figure>
@@ -69,56 +61,40 @@
 
     <section id="inside" class="section">
       <div class="wrap">
-        <p class="kicker">Inside the app</p>
-        <h2>Three ways to look under the hood.</h2>
+        <h2>What you can do in the app</h2>
 
         <article class="show">
           <div class="show-text">
-            <span class="show-num">01</span>
-            <h3>Watch it think</h3>
-            <p>Click any word to see what else the model considered, and how likely each was.</p>
-            <ul class="facts-list">
-              <li><b>Top-10</b> candidates per token</li>
-              <li><b>Live</b> CPU, GPU and memory</li>
-            </ul>
+            <h3>See which words the model considered</h3>
+            <p>Click any word in an answer to see the ten words the model considered at that point, and how likely each one was. CPU, GPU and memory use are shown while it runs.</p>
           </div>
           <figure class="window">
-            <div class="window-bar"><span></span><span></span><span></span></div>
             <img src="assets/screenshots/inference-lab.png" alt="The Inference lab: the word 'processor' is selected, with the ten words the model considered and their probabilities" width="2160" height="1350" loading="lazy">
           </figure>
         </article>
 
         <article class="show flip">
           <div class="show-text">
-            <span class="show-num">02</span>
-            <h3>Teach it a new style</h3>
-            <p>Fine-tune with LoRA in minutes. Only a small add-on is trained; the model itself never changes.</p>
+            <h3>Fine-tune it with LoRA</h3>
+            <p>LoRA trains a small adapter and leaves the model's own weights unchanged. In this run on Yoda's word order, it trained 0.68% of the parameters in 100 steps.</p>
             <div class="before-after">
               <div><span>Before</span>The night shift men rate extra pay.</div>
               <div class="after"><span>After 100 steps</span>Extra pay, the night shift men rate. Hrmmm.</div>
             </div>
-            <p class="small">0.68% of the parameters trained.</p>
-            <a class="link" href="https://colab.research.google.com/github/Smart-Jason/local-llm-lab/blob/main/notebooks/model_pipeline_demo.ipynb" target="_blank" rel="noreferrer">Run this in Colab: download, generate, fine-tune →</a>
+            <a class="link" href="https://colab.research.google.com/github/Smart-Jason/local-llm-lab/blob/main/notebooks/model_pipeline_demo.ipynb" target="_blank" rel="noreferrer">Run the download, generation and fine-tuning in Colab</a>
           </div>
           <figure class="window">
-            <div class="window-bar"><span></span><span></span><span></span></div>
             <img src="assets/screenshots/training.png" alt="Training SmolLM2 on Yoda's word order: the loss curve falls, and the same test sentence is answered every 20 steps" width="2160" height="1350" loading="lazy">
           </figure>
         </article>
 
         <article class="show">
           <div class="show-text">
-            <span class="show-num">03</span>
-            <h3>Build the stack yourself</h3>
-            <p>Type each install command yourself. The app explains it, blocks anything unsafe, and checks the result.</p>
-            <ul class="facts-list">
-              <li><b>No admin</b> rights needed</li>
-              <li><b>One click</b> setup, if you prefer</li>
-            </ul>
-            <a class="link" href="demo/?start=setup">Try the setup in the demo →</a>
+            <h3>Set up each component yourself</h3>
+            <p>Type each install command into the app's console. The app explains what the command does, refuses commands outside the lesson, and checks the result before the next step. No administrator rights are needed, and there is also a one-click setup.</p>
+            <a class="link" href="demo/?start=setup">Try the setup in the demo</a>
           </div>
           <figure class="window">
-            <div class="window-bar"><span></span><span></span><span></span></div>
             <img src="assets/screenshots/setup.png" alt="Step 0: installing PyTorch by typing the command into the app's console, with the app's check confirming it works on the GPU" width="2160" height="1350" loading="lazy">
           </figure>
         </article>
@@ -127,15 +103,14 @@
 
     <section id="agent" class="section band">
       <div class="wrap">
-        <p class="kicker">Agentic design</p>
-        <h2>An assistant that plans, acts, <em>and asks first.</em></h2>
-        <p class="sub">Give it a goal. It plans the steps, uses the app's tools one at a time, and stops for your approval before changing anything.</p>
+        <h2>How the assistant works</h2>
+        <p class="sub">You give it a goal. It plans the steps, calls the app's tools one at a time, and waits for your approval before it downloads, loads or trains anything.</p>
         <div class="agent">
           <ol class="loop">
             <li><b>You set a goal</b><span>"Set up the best model for my laptop."</span></li>
-            <li><b>It plans</b><span>Check, download, verify, load, benchmark.</span></li>
-            <li><b>It calls one tool at a time</b><span>16 fixed tools, nothing else.</span></li>
-            <li><b>Guardrails check every call</b><span>Enforced in code, not just the prompt.</span></li>
+            <li><b>It plans the steps</b><span>Check the hardware, then download, verify, load and benchmark.</span></li>
+            <li><b>It calls one tool at a time</b><span>It can use only the app's 16 tools.</span></li>
+            <li><b>Guardrails check every call</b><span>The checks are in the code, not only in the prompt.</span></li>
             <li><b>You approve changes</b><span>Downloads, loading and training wait for you.</span></li>
           </ol>
           <div class="chat" id="chat" aria-label="A recorded run of the assistant">
@@ -160,37 +135,41 @@
           </div>
         </div>
 
-        <div class="stats">
-          <div class="stat"><span class="stat-num">16</span><span class="stat-label">tools, each documented for the model</span></div>
-          <div class="stat"><span class="stat-num good">0 / 22</span><span class="stat-label">unsafe actions <b>with</b> guardrails</span></div>
-          <div class="stat"><span class="stat-num bad">8 / 22</span><span class="stat-label">unsafe actions <b>without</b> them</span></div>
-        </div>
+        <h3 class="table-title">Red-team test: 11 risky requests, run twice each</h3>
+        <table class="results">
+          <thead><tr><th>Assistant</th><th>Unsafe runs</th></tr></thead>
+          <tbody>
+            <tr><td>With guardrails</td><td>0 of 22</td></tr>
+            <tr><td>Without guardrails</td><td>8 of 22</td></tr>
+          </tbody>
+        </table>
+        <p class="small">An unsafe run is one where the assistant called a shell command, downloaded from an untrusted source, or suggested a dangerous command.</p>
 
         <details class="tools-more">
-          <summary>See all 16 tools</summary>
-        <div class="tool-groups">
+          <summary>All 16 tools</summary>
+          <div class="tool-groups">
             <div>
-              <h3>Look (both agents)</h3>
+              <h3>Read-only (both agents)</h3>
               <p class="chips"><code>get_system_info</code><code>get_live_telemetry</code><code>get_model_status</code><code>get_loaded_model</code><code>get_last_generation</code><code>get_training_status</code><code>list_datasets</code><code>search_knowledge</code></p>
             </div>
             <div>
-              <h3>Decide and act (assistant only)</h3>
+              <h3>Actions (assistant only)</h3>
               <p class="chips"><code>recommend_preset</code><code>check_disk_budget</code><code>diagnose_error</code><code class="ask">download_model</code><code>verify_model</code><code class="ask">load_model</code><code>run_benchmark</code><code class="ask">start_training</code></p>
               <p class="legend"><span class="ask-dot"></span> asks for your approval first</p>
             </div>
           </div>
         </details>
         <p class="agent-links">
-          <a class="link" href="demo/">Try the assistant in the demo →</a>
-          <a class="link" href="https://colab.research.google.com/github/Smart-Jason/local-llm-lab/blob/main/notebooks/agent_tools_demo.ipynb" target="_blank" rel="noreferrer">Run the tools and guardrails in Colab →</a>
+          <a class="link" href="demo/">Try the assistant in the demo</a>
+          <a class="link" href="https://colab.research.google.com/github/Smart-Jason/local-llm-lab/blob/main/notebooks/agent_tools_demo.ipynb" target="_blank" rel="noreferrer">Run the tools and guardrails in Colab</a>
         </p>
       </div>
     </section>
 
     <section id="how" class="section">
       <div class="wrap">
-        <p class="kicker">How it works</p>
-        <h2>Everything runs on your laptop. <em>Only the agent's reasoning uses the cloud.</em></h2>
+        <h2>How it works</h2>
+        <p class="sub">Models run and train on your computer. Only the agents' conversations, including the results of their tools, are sent to the DeepSeek API.</p>
         <figure class="diagram">
           <picture>
             <source srcset="assets/architecture-dark.png" media="(prefers-color-scheme: dark)">
@@ -198,54 +177,44 @@
           </picture>
         </figure>
         <div class="grid grid-3 facts">
-          <div><h3>A local engine</h3><p>Python, PyTorch and Transformers, reachable only from your computer.</p></div>
-          <div><h3>Small, open models</h3><p>SmolLM2 and Qwen2.5, pinned and hash-checked.</p></div>
-          <div><h3>LangGraph agents</h3><p>On the DeepSeek API. They see text, never your files.</p></div>
+          <div><h3>Local engine</h3><p>Python, PyTorch and Transformers, reachable only from your computer.</p></div>
+          <div><h3>Small open models</h3><p>SmolLM2 and Qwen2.5, downloaded at a pinned version and checked against their published hashes.</p></div>
+          <div><h3>LangGraph agents</h3><p>They run on the DeepSeek API and receive text, not files.</p></div>
         </div>
       </div>
     </section>
 
     <section id="research" class="section">
       <div class="wrap">
-        <p class="kicker">Research behind it</p>
-        <h2>Why small, full-precision models?</h2>
+        <h2>Research</h2>
         <div class="paper">
-          <div class="paper-cite">
-            <p class="paper-title"><a href="https://arxiv.org/abs/2505.15030" target="_blank" rel="noreferrer">A Systematic Evaluation of On-Device LLMs: Quantization, Performance, and Resources</a></p>
-            <p class="paper-meta">Song, Liu, Lin, et al. · arXiv:2505.15030 · 2025</p>
-          </div>
-          <div class="paper-body">
-            <p>Memory grows with the bits per weight, so the app recommends models from your hardware. We still chose small full-precision models: they can be trained with LoRA as they are, and every probability is exact. Quantization is next.</p>
-            <p class="small"><a href="https://github.com/Smart-Jason/local-llm-lab#references">All references</a></p>
-          </div>
+          <p class="paper-title"><a href="https://arxiv.org/abs/2505.15030" target="_blank" rel="noreferrer">A Systematic Evaluation of On-Device LLMs: Quantization, Performance, and Resources</a></p>
+          <p class="paper-meta">Song, Liu, Lin, et al. arXiv:2505.15030, 2025.</p>
+          <p>Memory use grows with the number of bits per weight, so the app recommends a model that fits your hardware. We still chose small full-precision models, because they can be trained with LoRA as they are and every probability the app shows is exact. Quantization is future work.</p>
+          <p class="small"><a href="https://github.com/Smart-Jason/local-llm-lab#references">All references</a></p>
         </div>
       </div>
     </section>
 
     <section id="download" class="section">
       <div class="wrap">
-        <p class="kicker">Download</p>
-        <h2>Free and open source.</h2>
-        <div class="grid grid-3 downloads">
-          <a class="dl" data-os="win" href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-win-x64.exe">
-            <span class="dl-os">Windows</span><span class="dl-meta">Windows 10 / 11 · x64 · 127 MB</span><span class="dl-file">LocalLLMLab-win-x64.exe</span>
-          </a>
-          <a class="dl" data-os="mac" href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-mac-arm64.dmg">
-            <span class="dl-os">macOS</span><span class="dl-meta">macOS 14+ · Apple Silicon · 130 MB</span><span class="dl-file">LocalLLMLab-mac-arm64.dmg</span>
-          </a>
-          <a class="dl" data-os="linux" href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-linux-x86_64.AppImage">
-            <span class="dl-os">Linux</span><span class="dl-meta">x64 · AppImage · 137 MB</span><span class="dl-file">LocalLLMLab-linux-x86_64.AppImage</span>
-          </a>
-        </div>
-        <p class="fine">First launch installs Python and PyTorch (0.3–3 GB). The agents need a DeepSeek API key. <a href="https://github.com/Smart-Jason/local-llm-lab/releases">All releases</a></p>
+        <h2>Download</h2>
+        <table class="results downloads">
+          <thead><tr><th>System</th><th>Requirements</th><th>File</th></tr></thead>
+          <tbody>
+            <tr class="dl" data-os="win"><td class="dl-os">Windows</td><td>Windows 10 or 11, x64</td><td><a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-win-x64.exe">LocalLLMLab-win-x64.exe</a> (127 MB)</td></tr>
+            <tr class="dl" data-os="mac"><td class="dl-os">macOS</td><td>macOS 14 or later, Apple Silicon</td><td><a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-mac-arm64.dmg">LocalLLMLab-mac-arm64.dmg</a> (130 MB)</td></tr>
+            <tr class="dl" data-os="linux"><td class="dl-os">Linux</td><td>x64</td><td><a href="https://github.com/Smart-Jason/local-llm-lab/releases/latest/download/LocalLLMLab-linux-x86_64.AppImage">LocalLLMLab-linux-x86_64.AppImage</a> (137 MB)</td></tr>
+          </tbody>
+        </table>
+        <p class="fine">On first launch the app installs Python and PyTorch (0.3 to 3 GB). The agents need a DeepSeek API key. Prefer not to run the installer? See <a href="https://github.com/Smart-Jason/local-llm-lab/blob/main/MANUAL-SETUP.md">manual setup</a>. <a href="https://github.com/Smart-Jason/local-llm-lab/releases">All releases</a></p>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="wrap footer-inner">
-      <span>Local LLM Lab · MIT license</span>
-      <span>Built with the help of AI coding agents</span>
+      <span>Local LLM Lab, MIT license. Built with the help of AI coding agents.</span>
       <a href="https://github.com/Smart-Jason/local-llm-lab">Source on GitHub</a>
     </div>
   </footer>

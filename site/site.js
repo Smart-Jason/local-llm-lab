@@ -10,7 +10,7 @@
   var shown = (function (t) { return t.replace(/^ /, "·").replace(/\n/g, "⏎"); });
 
   function renderCandidates(tok, index) {
-    label.textContent = "Word " + (index + 1) + " · candidates";
+    label.textContent = "Word " + (index + 1) + ": the words it considered";
     list.innerHTML = "";
     tok.top.forEach(function (c, i) {
       var li = document.createElement("li");
@@ -105,8 +105,9 @@
   var os = /Windows/i.test(ua) ? "win" : /Mac/i.test(ua) && !/iPhone|iPad/i.test(ua) ? "mac" : /Linux/i.test(ua) && !/Android/i.test(ua) ? "linux" : null;
   var card = os && document.querySelector('.dl[data-os="' + os + '"]');
   var btn = document.getElementById("dl-main");
-  if (card && btn) {
-    btn.href = card.href;
+  var link = card && card.querySelector("a");
+  if (link && btn) {
+    btn.href = link.href;
     btn.textContent = "Download for " + card.querySelector(".dl-os").textContent;
     card.classList.add("dl-you");
   }
