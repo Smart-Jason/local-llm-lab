@@ -108,7 +108,7 @@
   var link = card && card.querySelector("a");
   if (link && btn) {
     btn.href = link.href;
-    btn.textContent = "Download for " + card.querySelector(".dl-os").textContent;
+    btn.title = "Download for " + card.querySelector(".dl-os").textContent;
     card.classList.add("dl-you");
   }
 })();
